@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071a2c">
+  <meta
+    name="description"
+    content="王道学園ラブコメ『芝浦学園 青い春の、その先の色―』ゲームエンジン"
+  >
+  <title>芝浦学園｜青い春の、その先の色―</title>
+  <link rel="icon" href="assets/ui/game_icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="game-shell" id="game_shell" aria-label="芝浦学園 ゲーム画面">
+    <section class="title-screen" id="title_screen" aria-labelledby="game_title">
+      <img
+        class="title-background"
+        src="assets/background/school_rooftop.png"
+        alt=""
+        aria-hidden="true"
+      >
+      <div class="title-color-panel" aria-hidden="true"></div>
+      <div class="title-decoration decoration-diamond decoration-diamond-one" aria-hidden="true"></div>
+      <div class="title-decoration decoration-diamond decoration-diamond-two" aria-hidden="true"></div>
+      <div class="title-decoration decoration-circle decoration-circle-one" aria-hidden="true"></div>
+      <div class="title-decoration decoration-circle decoration-circle-two" aria-hidden="true"></div>
+
+      <div class="title-character-stage" aria-hidden="true">
+        <img
+          class="title-character title-character-main"
+          src="assets/characters/juri_smiling.png"
+          alt=""
+        >
+        <img
+          class="title-character title-character-sub"
+          src="assets/characters/natsumi_smiling.png"
+          alt=""
+        >
+      </div>
+
+      <div class="title-content">
+        <p class="title-kicker"><span>SHIBAURA</span> GAKUEN STORY</p>
+        <h1 id="game_title">
+          <span class="title-school">芝浦学園</span>
+          <span class="title-main">青い春の、<br>その先の色<span class="title-dash">―</span></span>
+        </h1>
+        <p class="title-copy">春から冬へ。選んだ言葉が、恋の色になる。</p>
+
+        <nav class="title-menu" aria-label="タイトルメニュー">
+          <button class="title-button title-button-primary" id="new_game_button" type="button">
+            <span class="button-mark">01</span>
+            <span>はじめから</span>
+          </button>
+          <button class="title-button" id="continue_button" type="button">
+            <span class="button-mark">02</span>
+            <span>つづきから</span>
+          </button>
+          <button class="title-button" id="title_load_button" type="button">
+            <span class="button-mark">03</span>
+            <span>ロード</span>
+          </button>
+          <button class="title-button" id="title_settings_button" type="button">
+            <span class="button-mark">04</span>
+            <span>設定</span>
+          </button>
+        </nav>
+      </div>
+
+      <p class="title-note">CLICK / TAP / ENTER</p>
+    </section>
+
+    <section class="game-screen is-hidden" id="game_screen" aria-label="シナリオ画面">
+      <div class="scene-layer scene-layer-background" id="background_layer">
+        <img
+          class="scene-background"
+          id="scene_background"
+          src="assets/background/classroom_day.png"
+          alt=""
+        >
+      </div>
+      <div class="scene-color-wash" id="scene_color_wash" aria-hidden="true"></div>
+
+      <div class="scene-layer character-layer" id="character_layer" aria-live="polite">
+        <img class="character-sprite position-left is-hidden" id="sprite_left" alt="">
+        <img class="character-sprite position-center is-hidden" id="sprite_center" alt="">
+        <img class="character-sprite position-right is-hidden" id="sprite_right" alt="">
+      </div>
+
+      <header class="top-hud">
+        <div class="chapter-plaque" aria-live="polite">
+          <span class="chapter-label">SCENE</span>
+          <span class="chapter-title" id="chapter_title">四月のオフサイド</span>
+        </div>
+        <div class="status-pills" aria-label="現在の状態">
+          <button class="status-pill" id="energy_button" type="button" aria-label="ステータスを開く">
+            <span class="status-pill-label">体力</span>
+            <span class="status-pill-value" id="energy_value">100</span>
+          </button>
+          <button class="status-pill status-pill-money" id="money_button" type="button" aria-label="ステータスを開く">
+            <span class="status-pill-label">所持金</span>
+            <span class="status-pill-value" id="money_value">18,000円</span>
+          </button>
+        </div>
+      </header>
+
+      <nav class="quick-menu" aria-label="ゲームメニュー">
+        <button class="quick-button" id="status_button" type="button">
+          <span class="quick-icon" aria-hidden="true">◆</span>
+          <span>STATUS</span>
+        </button>
+        <button class="quick-button" id="save_button" type="button">
+          <span class="quick-icon" aria-hidden="true">▣</span>
+          <span>SAVE</span>
+        </button>
+        <button class="quick-button" id="load_button" type="button">
+          <span class="quick-icon" aria-hidden="true">□</span>
+          <span>LOAD</span>
+        </button>
+        <button class="quick-button" id="settings_button" type="button">
+          <span class="quick-icon" aria-hidden="true">●</span>
+          <span>CONFIG</span>
+        </button>
+      </nav>
+
+      <div class="chapter-splash is-hidden" id="chapter_splash" aria-live="polite">
+        <span class="chapter-splash-mark">✦</span>
+        <p class="chapter-splash-route" id="chapter_splash_route">COMMON ROUTE</p>
+        <p class="chapter-splash-title" id="chapter_splash_title">4月8日・始業式</p>
+      </div>
+
+      <section class="choice-panel is-hidden" id="choice_panel" aria-labelledby="choice_prompt">
+        <div class="choice-heading">
+          <span class="choice-heading-mark" aria-hidden="true">CHOICE</span>
+          <h2 id="choice_prompt">あなたなら、どうする？</h2>
+        </div>
+        <div class="choice-list" id="choice_list"></div>
+        <button class="choice-confirm is-hidden" id="choice_confirm_button" type="button">
+          選んだ予定を決定する
+        </button>
+      </section>
+
+      <section class="dialogue-box" id="dialogue_box" aria-live="polite">
+        <div class="speaker-name" id="speaker_name">
+          <span class="speaker-name-jp" id="speaker_name_jp">颯真</span>
+          <span class="speaker-name-en" id="speaker_name_en">SOUMA</span>
+        </div>
+        <div class="dialogue-ornament dialogue-ornament-left" aria-hidden="true">✦</div>
+        <p class="dialogue-text" id="dialogue_text"></p>
+        <span class="next-indicator" id="next_indicator" aria-hidden="true"></span>
+        <div class="dialogue-controls" aria-label="テキスト操作">
+          <button class="dialogue-control" id="backlog_button" type="button">LOG</button>
+          <button class="dialogue-control" id="auto_button" type="button">AUTO</button>
+          <button class="dialogue-control" id="skip_button" type="button">SKIP</button>
+          <button class="dialogue-control" id="quick_save_button" type="button">Q.SAVE</button>
+        </div>
+      </section>
+
+      <button
+        class="advance-surface"
+        id="advance_surface"
+        type="button"
+        aria-label="次の台詞へ進む"
+      ></button>
+    </section>
+
+    <section class="ending-screen is-hidden" id="ending_screen" aria-labelledby="ending_title">
+      <div class="ending-decoration" aria-hidden="true">✦</div>
+      <p class="ending-label">STORY COMPLETE</p>
+      <h2 id="ending_title">エンディング</h2>
+      <p id="ending_description">ひとつの季節が、思い出になりました。</p>
+      <div class="ending-actions">
+        <button class="title-button title-button-primary" id="ending_save_button" type="button">
+          クリアデータを保存
+        </button>
+        <button class="title-button" id="ending_title_button" type="button">
+          タイトルへ戻る
+        </button>
+      </div>
+    </section>
+
+    <div class="modal-layer is-hidden" id="modal_layer" aria-hidden="true">
+      <button class="modal-backdrop" id="modal_backdrop" type="button" aria-label="閉じる"></button>
+      <section
+        class="modal-card"
+        id="modal_card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal_title"
+      >
+        <header class="modal-header">
+          <div>
+            <p class="modal-kicker" id="modal_kicker">GAME MENU</p>
+            <h2 id="modal_title">メニュー</h2>
+          </div>
+          <button class="modal-close" id="modal_close_button" type="button" aria-label="閉じる">×</button>
+        </header>
+        <div class="modal-content" id="modal_content"></div>
+      </section>
+    </div>
+
+    <div class="toast is-hidden" id="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="scenario.js?v=1" defer></script>
+  <script src="game.js?v=2" defer></script>
+</body>
+</html>
