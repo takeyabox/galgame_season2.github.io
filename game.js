@@ -306,7 +306,7 @@
     apply_scene_state();
     set_screen("game");
     const start_section = scenario.get_section(START_SECTION_KEY);
-    const start_index = start_section ? start_section.start_line - 1 : 0;
+    const start_index = start_section ? start_section.start_index : 0;
     game_state.current_index = start_index;
     process_from(start_index);
     play_ui_sound(620);
@@ -465,6 +465,34 @@
   }
 
   function apply_state_change(payload) {
+    if (Array.isArray(payload)) {
+      let changed = false;
+      payload.forEach((effect) => {
+        if (effect.when && !evaluate_condition(effect.when)) {
+          return;
+        }
+        if (effect.type === "number") {
+          const amount = effect.operation === "subtract" ? -effect.value : effect.value;
+          apply_numeric_change(effect.target, amount);
+          changed = true;
+        } else if (effect.type === "flag") {
+          add_unique(game_state.flags, effect.target);
+          changed = true;
+        } else if (effect.type === "flags") {
+          (effect.targets || []).forEach((target) => add_unique(game_state.flags, target));
+          changed = true;
+        } else if (effect.type === "inventory") {
+          (effect.targets || []).forEach((target) => add_unique(game_state.inventory, target));
+          changed = true;
+        }
+      });
+      update_hud();
+      if (changed && !game_state.completed) {
+        show_toast("物語の状態が更新されました", 1100);
+      }
+      return;
+    }
+
     const items = String(payload || "").split(/\s+\/\s+/);
     let changed = false;
 
@@ -527,6 +555,22 @@
   }
 
   function evaluate_condition(condition) {
+    if (Array.isArray(condition)) {
+      return condition.every((requirement) => {
+        if (requirement.type === "stat") {
+          const value = get_condition_value(requirement.target);
+          if (requirement.comparator === "gte") {
+            return value >= requirement.value;
+          }
+          return true;
+        }
+        if (requirement.type === "possession") {
+          return has_flag_or_item(requirement.target) === requirement.expected;
+        }
+        return true;
+      });
+    }
+
     if (!condition) {
       return true;
     }
@@ -559,6 +603,12 @@
   }
 
   function get_context_condition(option, target_section) {
+    if (option.requirements && option.requirements.length > 0) {
+      return option.requirements;
+    }
+    if (option.condition_text) {
+      return option.condition_text;
+    }
     if (option.condition) {
       return option.condition;
     }
@@ -591,22 +641,26 @@
       /不足|未所持|条件不足/.test(section.title)
     ));
 
-    if (!success_section && failure_section && option.condition) {
-      const condition_met = evaluate_condition(option.condition);
+    const option_condition = option.requirements && option.requirements.length > 0
+      ? option.requirements
+      : (option.condition_text || option.condition);
+
+    if (!success_section && failure_section && option_condition) {
+      const condition_met = evaluate_condition(option_condition);
       return {
         section: condition_met ? target_section : failure_section,
         condition_met,
         end_index: condition_met
-          ? failure_section.start_line - 1
-          : failure_section.end_line,
+          ? failure_section.start_index
+          : failure_section.end_index,
       };
     }
 
     if (!success_section || !failure_section) {
       return {
         section: target_section,
-        condition_met: evaluate_condition(option.condition),
-        end_index: target_section.end_line,
+        condition_met: evaluate_condition(option_condition),
+        end_index: target_section.end_index,
       };
     }
 
@@ -615,7 +669,7 @@
     return {
       section: condition_met ? success_section : failure_section,
       condition_met,
-      end_index: condition_met ? success_section.end_line : failure_section.end_line,
+      end_index: condition_met ? success_section.end_index : failure_section.end_index,
     };
   }
 
@@ -630,7 +684,11 @@
     elements.choice_confirm_button.classList.toggle("is-hidden", !is_multi_choice);
 
     choice_group.options.forEach((option, index) => {
-      const condition_met = evaluate_condition(option.condition);
+      const option_condition = option.requirements && option.requirements.length > 0
+        ? option.requirements
+        : (option.condition_text || option.condition);
+      const condition_label = option.condition_text || option.condition;
+      const condition_met = evaluate_condition(option_condition);
       const button = document.createElement("button");
       button.type = "button";
       button.className = `choice-button${condition_met ? " condition-met" : ""}`;
@@ -638,8 +696,8 @@
       button.innerHTML = `
         <span class="choice-number">${escape_html(option.option_key || String(index + 1).padStart(2, "0"))}</span>
         <span class="choice-text">${escape_html(option.text)}</span>
-        ${option.condition
-          ? `<span class="choice-condition">${condition_met ? "条件達成" : escape_html(option.condition)}</span>`
+        ${condition_label
+          ? `<span class="choice-condition">${condition_met ? "条件達成" : escape_html(condition_label)}</span>`
           : ""}
       `;
       button.addEventListener("click", () => {
@@ -676,7 +734,7 @@
     const all_targets = choice_group.options
       .map((option) => scenario.get_section(option.target_section_uid))
       .filter(Boolean);
-    let resume_index = Math.max(...all_targets.map((section) => section.end_line));
+    let resume_index = Math.max(...all_targets.map((section) => section.end_index));
     const target_levels = new Set(all_targets.map((section) => section.level));
     const first_node_after_targets = scenario.nodes[resume_index];
     const generic_failure_section = (
@@ -689,7 +747,7 @@
       : null;
 
     if (generic_failure_section) {
-      resume_index = generic_failure_section.end_line;
+      resume_index = generic_failure_section.end_index;
     }
 
     const entries = selected_options.map((option) => {
@@ -697,19 +755,23 @@
       let resolved = select_conditional_child(option, target_section);
       if (
         generic_failure_section
-        && option.condition
-        && !evaluate_condition(option.condition)
+        && (option.requirements?.length || option.condition_text || option.condition)
+        && !evaluate_condition(
+          option.requirements?.length
+            ? option.requirements
+            : (option.condition_text || option.condition)
+        )
       ) {
         resolved = {
           section: generic_failure_section,
           condition_met: false,
-          end_index: generic_failure_section.end_line,
+          end_index: generic_failure_section.end_index,
         };
       }
       return {
         option_id: option.id,
         section_uid: resolved.section.uid,
-        start_index: resolved.section.start_line - 1,
+        start_index: resolved.section.start_index,
         end_index: resolved.end_index,
         condition_met: resolved.condition_met,
       };
@@ -727,7 +789,7 @@
     game_state.history.push({
       speaker: "選択",
       text: chosen_text,
-      line_number: choice_group.line_number,
+      line_number: choice_group.source_line,
       kind: "choice",
     });
     trim_history();
@@ -784,7 +846,7 @@
       game_state.active_route = "N";
       const normal_section = scenario.get_section("N00");
       show_toast("共通ルートからノーマルエンドへ進みます", 2200);
-      return normal_section ? normal_section.start_line - 1 : null;
+      return normal_section ? normal_section.start_index : null;
     }
 
     const route_key = eligible_routes[0];
@@ -792,7 +854,7 @@
     const invitation_section = get_section_by_title(route.invitation_title);
     game_state.active_route = route_key;
     show_toast(`${route.route_name}に入りました`, 2200);
-    return invitation_section ? invitation_section.start_line - 1 : null;
+    return invitation_section ? invitation_section.start_index : null;
   }
 
   function get_route_label() {
@@ -824,22 +886,24 @@
       );
       if (valentine_section) {
         show_toast("想いが、バレンタインへつながりました", 2000);
-        return valentine_section.start_line - 1;
+        return valentine_section.start_index;
       }
     }
 
     return null;
   }
 
-  function get_route_jump(payload) {
-    const match = String(payload || "").match(/個別ルート([JKTMY]1)へ/);
-    if (!match) {
+  function get_route_jump(directive) {
+    const route_target = directive && directive.route_jump
+      ? directive.route_jump
+      : (String(directive?.text || directive || "").match(/個別ルート([JKTMY]1)へ/) || [])[1];
+    if (!route_target) {
       return null;
     }
-    const route_key = match[1][0];
-    const section = scenario.get_section(match[1]);
+    const route_key = route_target[0];
+    const section = scenario.get_section(route_target);
     game_state.active_route = route_key;
-    return section ? section.start_line - 1 : null;
+    return section ? section.start_index : null;
   }
 
   function should_show_chapter_splash(node, section) {
@@ -894,7 +958,7 @@
   }
 
   function display_dialogue(node, add_to_history) {
-    game_state.current_index = node.line_number - 1;
+    game_state.current_index = node.index;
     game_state.current_node_id = node.id;
     game_state.awaiting_choice_id = null;
 
@@ -910,7 +974,7 @@
       game_state.history.push({
         speaker: display_speaker,
         text: node.text,
-        line_number: node.line_number,
+        line_number: node.source_line,
         kind: node.channel,
       });
       trim_history();
@@ -1052,19 +1116,21 @@
             return;
           }
         } else if (node.operation === "state_change") {
-          apply_state_change(node.directive.payload);
-          const route_jump = get_route_jump(node.directive.payload);
+          apply_state_change(node.directive.effects || node.directive.text);
+          const route_jump = get_route_jump(node.directive);
           if (route_jump !== null) {
             index = route_jump;
             continue;
           }
-          if (/エンド.*回収|タイトルへ/.test(node.directive.payload)) {
+          if (node.directive.ending || /エンド.*回収|タイトルへ/.test(node.directive.text || "")) {
             is_processing = false;
-            show_ending(node.directive.payload);
+            show_ending(node.directive.ending || node.directive.text);
             return;
           }
         } else if (node.operation === "condition") {
-          game_state.last_condition = evaluate_condition(node.directive.payload);
+          game_state.last_condition = evaluate_condition(
+            node.directive.requirements || node.directive.text
+          );
         }
         index += 1;
         continue;
@@ -1107,16 +1173,22 @@
     stop_automatic_modes();
     stop_typewriter();
     game_state.completed = true;
-    const quoted_title = String(payload).match(/エンド「([^」]+)」/);
-    let title = quoted_title ? quoted_title[1] : game_state.chapter_title;
+    const ending_data = payload && typeof payload === "object" ? payload : null;
+    const ending_text = ending_data ? ending_data.text : String(payload || "");
+    const quoted_title = ending_text.match(/エンド「([^」]+)」/);
+    let title = ending_data?.title || (quoted_title ? quoted_title[1] : game_state.chapter_title);
+    const ending_type = ending_data?.type || null;
 
-    if (/真ハッピー/.test(payload)) {
+    if (ending_type === "true" || /真ハッピー/.test(ending_text)) {
       title = `TRUE END　${title}`;
-    } else if (/バッドエンド/.test(payload)) {
+    } else if (ending_type === "bad" || /バッドエンド/.test(ending_text)) {
       title = `BAD END　${title}`;
-    } else if (/通常ハッピー|ハッピーエンド/.test(payload)) {
+    } else if (
+      ending_type === "happy"
+      || /通常ハッピー|ハッピーエンド/.test(ending_text)
+    ) {
       title = `HAPPY END　${title}`;
-    } else if (/ノーマルエンド/.test(payload)) {
+    } else if (ending_type === "normal" || /ノーマルエンド/.test(ending_text)) {
       title = `NORMAL END　${title}`;
     }
 

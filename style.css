@@ -127,9 +127,10 @@ select:focus-visible {
 
 .title-character-main {
   right: 8%;
-  height: 94%;
+  height: 0%;  
   z-index: 2;
 }
+/*deleted juri image*/
 
 .title-character-sub {
   right: 32%;
@@ -380,8 +381,8 @@ select:focus-visible {
   bottom: 17%;
   display: block;
   width: auto;
-  height: 82%;
-  max-width: 48%;
+  height: 74%;
+  max-width: 40%;
   object-fit: contain;
   object-position: bottom center;
   filter: drop-shadow(0 14px 12px rgba(3, 10, 19, 0.45));
@@ -396,12 +397,12 @@ select:focus-visible {
 
 .position-left {
   z-index: 12;
-  left: 3%;
+  left: 8%;
 }
 
 .position-center {
   z-index: 11;
-  left: 50%;
+  left: 56%;
   transform: translateX(-50%);
 }
 
@@ -411,19 +412,31 @@ select:focus-visible {
 
 .position-right {
   z-index: 13;
-  right: 4%;
+  right: 12%;
 }
 
 .character-sprite[data-character="natsumi"] {
   height: 77%;
 }
 
+.character-sprite[data-character="juri"] {
+  height: 73%;
+}
+
 .character-sprite[data-character="shokiko"] {
+  height: 60%;
+}
+
+.character-sprite[data-character="miyuki"] {
   height: 73%;
 }
 
 .character-sprite[data-character="souka"] {
-  height: 86%;
+  height: 69%;
+}
+
+.character-sprite[data-character="shoji"] {
+  height: 75%;
 }
 
 .top-hud {
@@ -1464,7 +1477,7 @@ select:focus-visible {
   }
 
   .character-sprite[data-character="souka"] {
-    height: 65%;
+    height: 50%;
   }
 
   .position-left {
