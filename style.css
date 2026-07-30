@@ -1308,6 +1308,285 @@ select:focus-visible {
   margin: 1.4rem auto 0;
 }
 
+/* Weekly action system */
+
+.status-pill-calendar {
+  min-width: 142px;
+  cursor: default;
+  border-color: var(--blue-bright);
+}
+
+.status-pill-calendar:hover {
+  color: var(--white);
+  background: rgba(7, 26, 44, 0.91);
+}
+
+.status-pill-calendar:hover .status-pill-label {
+  color: var(--muted);
+}
+
+.status-pill-calendar .status-pill-value {
+  color: var(--gold);
+}
+
+.status-pill-slot {
+  padding: 0.15rem 0.3rem;
+  color: var(--ink);
+  background: var(--blue-bright);
+  font-size: 0.5rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.status-pill.is-low {
+  color: var(--white);
+  background: var(--coral-dark);
+  border-color: var(--gold);
+}
+
+#calendar_button {
+  border-right-color: var(--coral);
+}
+
+#save_button {
+  border-right-color: var(--gold);
+}
+
+.weekly-panel {
+  position: absolute;
+  z-index: 80;
+  top: 10%;
+  right: 8%;
+  bottom: 7%;
+  left: 8%;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: 1.15rem 1.3rem;
+  background: rgba(7, 26, 44, 0.97);
+  border: 3px solid var(--white);
+  border-top: 10px solid var(--blue-bright);
+  box-shadow: 9px 9px 0 var(--coral);
+}
+
+.weekly-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.weekly-kicker {
+  margin: 0 0 0.18rem;
+  color: var(--gold);
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+}
+
+.weekly-header h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+}
+
+.weekly-vitals {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.weekly-vitals span {
+  padding: 0.35rem 0.55rem;
+  color: var(--muted);
+  background: var(--ink-soft);
+  border: 1px solid var(--line);
+  font-size: 0.64rem;
+}
+
+.weekly-vitals strong {
+  margin-left: 0.25rem;
+  color: var(--white);
+}
+
+.weekly-note {
+  margin: 0.55rem 0;
+  color: var(--muted);
+  font-size: 0.66rem;
+  line-height: 1.55;
+}
+
+.weekly-category-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+  margin-bottom: 0.55rem;
+}
+
+.weekly-tab,
+.weekly-back {
+  padding: 0.32rem 0.65rem;
+  cursor: pointer;
+  color: var(--white);
+  background: var(--ink-soft);
+  border: 1px solid var(--line);
+  font-size: 0.62rem;
+  font-weight: 900;
+}
+
+.weekly-tab:hover,
+.weekly-tab.is-active,
+.weekly-back:hover {
+  color: var(--ink);
+  background: var(--gold);
+  border-color: var(--white);
+}
+
+.weekly-action-grid {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.52rem;
+  overflow-y: auto;
+  padding: 0.15rem 0.45rem 0.45rem 0.1rem;
+}
+
+.weekly-action {
+  position: relative;
+  display: flex;
+  min-height: 86px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.62rem 0.72rem;
+  cursor: pointer;
+  color: var(--ink);
+  background: var(--paper);
+  border: 0;
+  border-left: 6px solid var(--blue-bright);
+  box-shadow: 4px 4px 0 rgba(8, 124, 167, 0.72);
+  text-align: left;
+}
+
+.weekly-action:hover:not(:disabled) {
+  background: var(--gold);
+  border-left-color: var(--coral);
+  transform: translateY(-2px);
+}
+
+.weekly-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.weekly-action-category {
+  color: var(--blue);
+  font-size: 0.5rem;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+
+.weekly-action-name {
+  font-family: var(--font-display);
+  font-size: clamp(0.72rem, 1.05vw, 0.93rem);
+}
+
+.weekly-action-effect {
+  color: var(--ink-soft);
+  font-size: 0.58rem;
+  line-height: 1.4;
+}
+
+.weekly-action-warning {
+  margin-top: auto;
+  padding: 0.16rem 0.32rem;
+  color: var(--white);
+  background: var(--coral-dark);
+  font-size: 0.5rem;
+  font-weight: 900;
+}
+
+.weekly-visit {
+  min-height: 112px;
+}
+
+.weekly-back {
+  align-self: flex-start;
+  margin-top: 0.6rem;
+}
+
+.schedule-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  border-left-color: var(--gold);
+}
+
+.schedule-summary p {
+  margin: 0;
+  font-size: 0.72rem;
+}
+
+.calendar-explanation,
+.calendar-result {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.6;
+}
+
+.calendar-list {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.calendar-row {
+  display: grid;
+  grid-template-columns: 5.2rem 5.8rem 1fr;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.55rem 0.65rem;
+  background: var(--ink-soft);
+  border-left: 5px solid var(--blue-bright);
+}
+
+.calendar-row.is-current {
+  color: var(--ink);
+  background: var(--gold);
+  border-left-color: var(--coral);
+}
+
+.calendar-row.is-completed {
+  opacity: 0.48;
+}
+
+.calendar-date {
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.calendar-row.is-current .calendar-date {
+  color: var(--coral-dark);
+}
+
+.calendar-slot {
+  color: var(--muted);
+  font-size: 0.62rem;
+}
+
+.calendar-row.is-current .calendar-slot {
+  color: var(--ink-soft);
+}
+
+.calendar-result {
+  margin: 0.8rem 0 0;
+  color: var(--gold);
+  font-weight: 900;
+}
+
 /* Smaller landscape screens */
 
 @media (max-height: 620px) and (orientation: landscape) {
@@ -1602,6 +1881,63 @@ select:focus-visible {
   .setting-row {
     grid-template-columns: 1fr;
     gap: 0.45rem;
+  }
+}
+
+@media (max-aspect-ratio: 4 / 5) {
+  .status-pill-calendar {
+    min-width: 96px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.08rem;
+    padding: 0.25rem 0.4rem;
+  }
+
+  .status-pill-calendar .status-pill-label {
+    display: block;
+    font-size: 0.45rem;
+  }
+
+  .status-pill-calendar .status-pill-value {
+    font-size: 0.65rem;
+  }
+
+  .status-pill-slot {
+    display: none;
+  }
+
+  .weekly-panel {
+    top: 13%;
+    right: 3%;
+    bottom: 3%;
+    left: 3%;
+    padding: 0.9rem;
+    box-shadow: 6px 6px 0 var(--coral);
+  }
+
+  .weekly-header {
+    display: block;
+  }
+
+  .weekly-vitals {
+    justify-content: flex-start;
+    margin-top: 0.45rem;
+  }
+
+  .weekly-action-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .weekly-action {
+    min-height: 76px;
+  }
+
+  .calendar-row {
+    grid-template-columns: 4.2rem 1fr;
+  }
+
+  .calendar-row strong {
+    grid-column: 2;
   }
 }
 

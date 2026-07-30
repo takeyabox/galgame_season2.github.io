@@ -2,8 +2,9 @@
   "use strict";
 
   const scenario = window.SCENARIO_DATA;
+  const weekly_system = scenario && scenario.weekly_system;
 
-  if (!scenario) {
+  if (!scenario || !weekly_system) {
     document.body.innerHTML = "<p style=\"padding:2rem;color:white\">scenario.js を読み込めませんでした。</p>";
     return;
   }
@@ -136,6 +137,18 @@
     chapter_splash: document.getElementById("chapter_splash"),
     chapter_splash_route: document.getElementById("chapter_splash_route"),
     chapter_splash_title: document.getElementById("chapter_splash_title"),
+    week_value: document.getElementById("week_value"),
+    date_value: document.getElementById("date_value"),
+    slot_value: document.getElementById("slot_value"),
+    weekly_panel: document.getElementById("weekly_panel"),
+    weekly_kicker: document.getElementById("weekly_kicker"),
+    weekly_title: document.getElementById("weekly_title"),
+    weekly_note: document.getElementById("weekly_note"),
+    weekly_energy_value: document.getElementById("weekly_energy_value"),
+    weekly_money_value: document.getElementById("weekly_money_value"),
+    weekly_category_tabs: document.getElementById("weekly_category_tabs"),
+    weekly_action_grid: document.getElementById("weekly_action_grid"),
+    weekly_back_button: document.getElementById("weekly_back_button"),
     dialogue_box: document.getElementById("dialogue_box"),
     dialogue_text: document.getElementById("dialogue_text"),
     speaker_name: document.getElementById("speaker_name"),
@@ -146,6 +159,7 @@
     choice_prompt: document.getElementById("choice_prompt"),
     choice_list: document.getElementById("choice_list"),
     choice_confirm_button: document.getElementById("choice_confirm_button"),
+    energy_button: document.getElementById("energy_button"),
     energy_value: document.getElementById("energy_value"),
     money_value: document.getElementById("money_value"),
     auto_button: document.getElementById("auto_button"),
@@ -208,6 +222,40 @@
       last_condition: null,
       completed: false,
       ending_title: null,
+      calendar_phase: "common",
+      calendar_month_index: 0,
+      calendar_week_index: 0,
+      calendar_slot_index: 0,
+      current_date: "4月8日",
+      current_week_label: "4月 第1週",
+      current_slot_label: "平日行動1",
+      awaiting_weekly_action: false,
+      weekly_action_category: "すべて",
+      action_counts: {},
+      visit_counts: {
+        珠梨: 0,
+        奏花: 0,
+        翔希子: 0,
+        美由紀: 0,
+        湘爾: 0,
+      },
+      visit_affection: {
+        珠梨: 0,
+        奏花: 0,
+        翔希子: 0,
+        美由紀: 0,
+        湘爾: 0,
+      },
+      active_visit: null,
+      scheduled_runtime: null,
+      system_dialogue: null,
+      system_resume: null,
+      force_rest_next: false,
+      monthly_judgment: {
+        month: null,
+        status: "normal",
+      },
+      monthly_history: [],
       played_at: Date.now(),
     };
   }
@@ -291,7 +339,13 @@
   function update_hud() {
     elements.energy_value.textContent = String(game_state.stats.体力);
     elements.money_value.textContent = `${format_number(game_state.stats.所持金)}円`;
+    elements.week_value.textContent = game_state.current_week_label || "予定";
+    elements.date_value.textContent = game_state.current_date || "—";
+    elements.slot_value.textContent = game_state.current_slot_label || "—";
+    elements.weekly_energy_value.textContent = String(game_state.stats.体力);
+    elements.weekly_money_value.textContent = `${format_number(game_state.stats.所持金)}円`;
     elements.chapter_title.textContent = game_state.chapter_title || "芝浦学園";
+    elements.energy_button.classList.toggle("is-low", game_state.stats.体力 <= 20);
   }
 
   function set_screen(screen_name) {
@@ -305,10 +359,7 @@
     game_state = create_new_state();
     apply_scene_state();
     set_screen("game");
-    const start_section = scenario.get_section(START_SECTION_KEY);
-    const start_index = start_section ? start_section.start_index : 0;
-    game_state.current_index = start_index;
-    process_from(start_index);
+    start_current_calendar_slot();
     play_ui_sound(620);
   }
 
@@ -392,6 +443,565 @@
     delete element.dataset.expression;
   }
 
+  function get_calendar_months() {
+    return game_state.calendar_phase === "route"
+      ? weekly_system.route_months
+      : weekly_system.common_months;
+  }
+
+  function get_current_calendar_context() {
+    const months = get_calendar_months();
+    const month = months[game_state.calendar_month_index];
+    const week = month && month.weeks[game_state.calendar_week_index];
+    const slot = week && week.slots[game_state.calendar_slot_index];
+    return { months, month, week, slot };
+  }
+
+  function get_section_by_reference(reference) {
+    return scenario.get_section(reference) || get_section_by_title(reference);
+  }
+
+  function is_route_bad(route_key) {
+    const rule = weekly_system.route_bad_rules[route_key];
+    if (!rule) {
+      return false;
+    }
+
+    if ((rule.flags || []).some((flag) => game_state.flags.includes(flag))) {
+      return true;
+    }
+
+    const route_stat_results = Object.entries(rule.route_stats || {}).map(([name, value]) => (
+      (game_state.route_stats[name] || 0) >= value
+    ));
+    if (route_stat_results.length === 0) {
+      return false;
+    }
+    return rule.route_stat_mode === "any"
+      ? route_stat_results.some(Boolean)
+      : route_stat_results.every(Boolean);
+  }
+
+  function get_route_event_tags(section_key) {
+    const tags = [];
+    if (/^[JKTMY][1-5]$/.test(section_key)) {
+      tags.push("culture_prep");
+    }
+    if (/^(J5|K6|T4|M6|Y4)$/.test(section_key)) {
+      tags.push("class_event", "school_event", "major_event", "support_eligible");
+    }
+    if (/^(J7|K8|T7|M8|Y8)$/.test(section_key)) {
+      tags.push("major_event");
+    }
+    return tags;
+  }
+
+  function resolve_calendar_slot(slot) {
+    if (!slot || slot.kind !== "route") {
+      return slot;
+    }
+
+    const route_key = game_state.active_route;
+    const route_entry = slot.events_by_route[route_key];
+    if (!route_entry) {
+      return { ...slot, kind: "free" };
+    }
+
+    const normalized = typeof route_entry === "string"
+      ? { section_key: route_entry }
+      : route_entry;
+    const bad_route = is_route_bad(route_key);
+    if (
+      (normalized.condition === "bad" && !bad_route)
+      || (normalized.condition === "not_bad" && bad_route)
+    ) {
+      return { ...slot, kind: "free" };
+    }
+
+    const route = ROUTE_CONFIG[route_key];
+    const section = get_section_by_reference(normalized.section_key);
+    return {
+      ...slot,
+      kind: "event",
+      section_key: normalized.section_key,
+      title: section ? section.title.replace(/^[A-Z]{1,3}[\dA-Z-]*[　\s]+/, "") : normalized.section_key,
+      heroines: route ? [route.heroine] : [],
+      tags: get_route_event_tags(normalized.section_key),
+    };
+  }
+
+  function set_calendar_hud(month, week, slot) {
+    game_state.current_date = slot.date;
+    game_state.current_week_label = `${month.label} 第${week.week}週`;
+    game_state.current_slot_label = slot.slot_label;
+    update_hud();
+  }
+
+  function start_current_calendar_slot() {
+    if (game_state.completed) {
+      return;
+    }
+
+    const context = get_current_calendar_context();
+    if (!context.month || !context.week || !context.slot) {
+      show_ending("物語の終端");
+      return;
+    }
+
+    const slot = resolve_calendar_slot(context.slot);
+    set_calendar_hud(context.month, context.week, slot);
+    game_state.awaiting_weekly_action = false;
+    game_state.system_dialogue = null;
+    game_state.system_resume = null;
+
+    if (slot.kind === "event") {
+      start_scheduled_event(slot);
+      return;
+    }
+
+    if (game_state.force_rest_next) {
+      const rest_action = weekly_system.free_actions.find((action) => action.id === "rest_home");
+      game_state.force_rest_next = false;
+      perform_free_action(rest_action, true);
+      return;
+    }
+
+    show_weekly_panel();
+  }
+
+  function advance_calendar_position() {
+    const context = get_current_calendar_context();
+    if (!context.month || !context.week) {
+      show_ending("物語の終端");
+      return;
+    }
+
+    game_state.calendar_slot_index += 1;
+    if (game_state.calendar_slot_index < context.week.slots.length) {
+      start_current_calendar_slot();
+      return;
+    }
+
+    game_state.calendar_slot_index = 0;
+    game_state.calendar_week_index += 1;
+    if (game_state.calendar_week_index < context.month.weeks.length) {
+      start_current_calendar_slot();
+      return;
+    }
+
+    game_state.calendar_week_index = 0;
+    game_state.calendar_month_index += 1;
+
+    if (!context.month.transition_only) {
+      run_month_end_judgment(context.month.label);
+      return;
+    }
+
+    start_current_calendar_slot();
+  }
+
+  function start_scheduled_event(slot) {
+    const section = get_section_by_reference(slot.section_key);
+    if (!section) {
+      show_toast(`${slot.section_key} のシナリオが見つかりません`);
+      advance_calendar_position();
+      return;
+    }
+
+    const tags = slot.tags || [];
+    game_state.scheduled_runtime = {
+      type: "event",
+      section_key: slot.section_key,
+      end_index: section.end_index,
+      tags,
+      heroines: slot.heroines || [],
+      exhausted: false,
+      exhaustion_penalty_applied: false,
+    };
+    game_state.awaiting_weekly_action = false;
+    elements.weekly_panel.classList.add("is-hidden");
+    elements.dialogue_box.classList.remove("is-hidden");
+
+    if (
+      game_state.monthly_judgment.status === "isolation"
+      && tags.includes("culture_prep")
+    ) {
+      apply_numeric_change("体力", -5);
+      show_toast("孤立状態：文化祭準備の体力消費+5", 2200);
+    }
+
+    if (game_state.stats.体力 === 0 && tags.includes("major_event")) {
+      apply_event_exhaustion_penalty();
+    }
+
+    game_state.current_index = section.start_index;
+    process_from(section.start_index);
+  }
+
+  function apply_event_exhaustion_penalty() {
+    const runtime = game_state.scheduled_runtime;
+    if (!runtime || runtime.exhaustion_penalty_applied) {
+      return;
+    }
+    runtime.exhausted = true;
+    runtime.exhaustion_penalty_applied = true;
+    runtime.heroines.forEach((heroine) => {
+      if (Object.prototype.hasOwnProperty.call(game_state.affection, heroine)) {
+        game_state.affection[heroine] = clamp(game_state.affection[heroine] - 10, 0, 800);
+      }
+    });
+    update_hud();
+    show_toast("体力0：行事後半に参加できず、関連好感度-10", 2600);
+  }
+
+  function finish_scheduled_content() {
+    const runtime = game_state.scheduled_runtime;
+    game_state.scheduled_runtime = null;
+
+    if (!runtime) {
+      advance_calendar_position();
+      return;
+    }
+
+    if (runtime.type === "visit") {
+      const active_visit = game_state.active_visit;
+      game_state.active_visit = null;
+      if (active_visit && active_visit.concentration_penalty) {
+        apply_numeric_change(`${active_visit.heroine}好感度`, -3);
+        show_system_dialogue(
+          "疲れで返事が一拍遅れ、相手の話へ集中しきれなかった。",
+          "集中力不足",
+          { type: "calendar_advance" }
+        );
+        return;
+      }
+      advance_calendar_position();
+      return;
+    }
+
+    if (runtime.section_key === "R00") {
+      if (game_state.active_route === "N") {
+        game_state.current_date = weekly_system.event_dates.N00;
+        game_state.current_week_label = "9月 第1週";
+        game_state.current_slot_label = "平日行動2";
+        update_hud();
+        start_scheduled_event({
+          section_key: "N00",
+          title: "ノーマルエンド",
+          heroines: [],
+          tags: [],
+        });
+        return;
+      }
+
+      game_state.calendar_phase = "route";
+      game_state.calendar_month_index = 0;
+      game_state.calendar_week_index = 0;
+      game_state.calendar_slot_index = 0;
+      start_current_calendar_slot();
+      return;
+    }
+
+    advance_calendar_position();
+  }
+
+  function get_action_categories() {
+    return ["すべて", ...new Set(weekly_system.free_actions.map((action) => action.category))];
+  }
+
+  function show_weekly_panel() {
+    stop_automatic_modes();
+    game_state.awaiting_weekly_action = true;
+    game_state.weekly_action_category = game_state.weekly_action_category || "すべて";
+    elements.choice_panel.classList.add("is-hidden");
+    elements.dialogue_box.classList.add("is-hidden");
+    elements.weekly_panel.classList.remove("is-hidden");
+    elements.weekly_back_button.classList.add("is-hidden");
+    elements.weekly_title.textContent = "この日の行動を選ぶ";
+    elements.weekly_kicker.textContent = `${game_state.current_week_label}・${game_state.current_slot_label}`;
+    elements.weekly_note.textContent = game_state.stats.体力 <= 20
+      ? "体力が少ないため、部活動や遠出の上昇効果が半減します。会話でも集中を欠く場合があります。"
+      : "行動はこの枠を一つ使用します。体力と所持金を確認して選んでください。";
+    render_action_categories();
+    render_free_actions();
+    update_hud();
+    quick_save(AUTO_SAVE_KEY, false);
+  }
+
+  function render_action_categories() {
+    elements.weekly_category_tabs.innerHTML = "";
+    get_action_categories().forEach((category) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `weekly-tab${game_state.weekly_action_category === category ? " is-active" : ""}`;
+      button.textContent = category;
+      button.addEventListener("click", () => {
+        game_state.weekly_action_category = category;
+        render_action_categories();
+        render_free_actions();
+      });
+      elements.weekly_category_tabs.appendChild(button);
+    });
+  }
+
+  function render_free_actions() {
+    const category = game_state.weekly_action_category;
+    const actions = weekly_system.free_actions.filter((action) => (
+      category === "すべて" || action.category === category
+    ));
+    elements.weekly_action_grid.innerHTML = "";
+
+    actions.forEach((action) => {
+      const can_afford = !action.price || game_state.stats.所持金 >= action.price;
+      const reduced = (
+        game_state.stats.体力 <= weekly_system.low_energy_threshold
+        && action.tags.some((tag) => tag === "club" || tag === "outing")
+      );
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "weekly-action";
+      button.disabled = !can_afford;
+      button.innerHTML = `
+        <span class="weekly-action-category">${escape_html(action.category)}</span>
+        <strong class="weekly-action-name">${escape_html(action.name)}</strong>
+        <span class="weekly-action-effect">${escape_html(action.effect_label)}</span>
+        ${reduced ? "<span class=\"weekly-action-warning\">体力不足：上昇効果半減</span>" : ""}
+        ${!can_afford ? "<span class=\"weekly-action-warning\">所持金不足</span>" : ""}
+      `;
+      button.addEventListener("click", () => {
+        if (action.id === "heroine_visit") {
+          show_heroine_visit_panel();
+        } else {
+          perform_free_action(action, false);
+        }
+      });
+      elements.weekly_action_grid.appendChild(button);
+    });
+  }
+
+  function show_heroine_visit_panel() {
+    const action = weekly_system.free_actions.find((item) => item.id === "heroine_visit");
+    elements.weekly_title.textContent = "会いに行く相手を選ぶ";
+    elements.weekly_note.textContent = action.narratives[
+      (game_state.action_counts[action.id] || 0) % action.narratives.length
+    ];
+    elements.weekly_category_tabs.innerHTML = "";
+    elements.weekly_action_grid.innerHTML = "";
+    elements.weekly_back_button.classList.remove("is-hidden");
+
+    Object.entries(weekly_system.heroine_visits)
+      .filter(([route_key]) => (
+        !game_state.active_route
+        || game_state.active_route === "N"
+        || game_state.active_route === route_key
+      ))
+      .forEach(([route_key, visit]) => {
+        const count = game_state.visit_counts[visit.heroine] || 0;
+        const location = visit.locations[count % visit.locations.length];
+        const common_earned = game_state.visit_affection[visit.heroine] || 0;
+        const cap_reached = game_state.calendar_phase === "common"
+          && common_earned >= weekly_system.visit_common_affection_cap;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "weekly-action weekly-visit";
+        button.innerHTML = `
+          <span class="weekly-action-category">${escape_html(location)}</span>
+          <strong class="weekly-action-name">${escape_html(visit.heroine)}に会いに行く</strong>
+          <span class="weekly-action-effect">訪問${count + 1}回目・体力-${visit.energy_cost}</span>
+          ${count >= 6 ? "<span class=\"weekly-action-warning\">7回目以降：好感度上昇減少</span>" : ""}
+          ${cap_reached ? "<span class=\"weekly-action-warning\">共通ルート訪問好感度は上限60</span>" : ""}
+        `;
+        button.addEventListener("click", () => perform_heroine_visit(route_key));
+        elements.weekly_action_grid.appendChild(button);
+      });
+  }
+
+  function get_sprite_data(file_name) {
+    const match = String(file_name || "").match(/^([a-z]+)_(.+)\.png$/);
+    return {
+      file_name,
+      asset_path: `assets/characters/${file_name}`,
+      character_id: match ? match[1] : "natsumi",
+      expression: match ? match[2] : "nomal",
+    };
+  }
+
+  function perform_free_action(action, forced) {
+    if (!action) {
+      return;
+    }
+
+    const low_energy_reduction = (
+      game_state.stats.体力 <= weekly_system.low_energy_threshold
+      && action.tags.some((tag) => tag === "club" || tag === "outing")
+    );
+    const actual_effects = [];
+    action.effects.forEach((effect) => {
+      let amount = effect.amount;
+      if (
+        low_energy_reduction
+        && amount > 0
+        && effect.target !== "体力"
+        && effect.target !== "所持金"
+      ) {
+        amount = Math.max(1, Math.floor(amount / 2));
+      }
+      apply_numeric_change(effect.target, amount);
+      actual_effects.push(`${effect.target}${amount >= 0 ? "+" : ""}${format_number(amount)}`);
+    });
+
+    const action_count = game_state.action_counts[action.id] || 0;
+    game_state.action_counts[action.id] = action_count + 1;
+    game_state.awaiting_weekly_action = false;
+    set_background(action.background, false);
+    Object.keys(sprite_elements).forEach(clear_sprite);
+    set_sprite("left", get_sprite_data(action.sprite), false);
+
+    if (game_state.stats.体力 === 0 && !action.tags.includes("rest")) {
+      game_state.force_rest_next = true;
+    }
+
+    show_toast(
+      `${forced ? "強制休養：" : ""}${actual_effects.join(" / ")}`,
+      2400
+    );
+    show_system_dialogue(
+      action.narratives[action_count % action.narratives.length],
+      forced ? "体力0・強制休養" : action.name,
+      { type: "calendar_advance" }
+    );
+  }
+
+  function perform_heroine_visit(route_key) {
+    const visit = weekly_system.heroine_visits[route_key];
+    const action = weekly_system.free_actions.find((item) => item.id === "heroine_visit");
+    if (!visit || !action) {
+      return;
+    }
+
+    const previous_count = game_state.visit_counts[visit.heroine] || 0;
+    const visit_number = previous_count + 1;
+    game_state.visit_counts[visit.heroine] = visit_number;
+    const section_reference = visit_number <= visit.section_keys.length
+      ? visit.section_keys[visit_number - 1]
+      : visit.repeat_section_title;
+    const starting_energy = game_state.stats.体力;
+    const low_energy = starting_energy <= weekly_system.low_energy_threshold;
+    game_state.active_visit = {
+      heroine: visit.heroine,
+      route_key,
+      common_cap: game_state.calendar_phase === "common",
+      low_energy,
+      concentration_penalty: low_energy && (visit_number % 2 === 0 || starting_energy <= 10),
+    };
+    apply_numeric_change("体力", -visit.energy_cost);
+    if (game_state.stats.体力 === 0) {
+      game_state.force_rest_next = true;
+    }
+
+    const action_count = game_state.action_counts[action.id] || 0;
+    game_state.action_counts[action.id] = action_count + 1;
+    game_state.awaiting_weekly_action = false;
+    show_toast(`体力-${visit.energy_cost}・${visit.heroine}訪問${visit_number}回目`, 2200);
+    show_system_dialogue(
+      action.narratives[action_count % action.narratives.length],
+      `${visit.heroine}のいる場所へ`,
+      { type: "visit_start", section_reference }
+    );
+  }
+
+  function start_visit_section(section_reference) {
+    const section = get_section_by_reference(section_reference);
+    if (!section) {
+      game_state.active_visit = null;
+      show_toast("訪問会話が見つかりません");
+      advance_calendar_position();
+      return;
+    }
+
+    game_state.scheduled_runtime = {
+      type: "visit",
+      section_key: section.key || section.title,
+      end_index: section.end_index,
+      tags: ["visit"],
+      heroines: game_state.active_visit ? [game_state.active_visit.heroine] : [],
+    };
+    process_from(section.start_index);
+  }
+
+  function show_system_dialogue(text, title, resume) {
+    stop_automatic_modes();
+    elements.weekly_panel.classList.add("is-hidden");
+    elements.choice_panel.classList.add("is-hidden");
+    elements.dialogue_box.classList.remove("is-hidden");
+    elements.speaker_name_jp.textContent = "ナレーション";
+    elements.speaker_name_en.textContent = "NARRATION";
+    elements.dialogue_box.classList.add("is-narration");
+    game_state.system_dialogue = { text, title };
+    game_state.system_resume = resume;
+    game_state.chapter_title = title;
+    update_hud();
+    game_state.history.push({
+      speaker: "ナレーション",
+      text,
+      line_number: null,
+      kind: "system",
+    });
+    trim_history();
+    start_typewriter(text);
+    quick_save(AUTO_SAVE_KEY, false);
+  }
+
+  function run_month_end_judgment(month_label) {
+    const friendship = game_state.stats.クラス友好度;
+    const rules = weekly_system.monthly_friendship;
+    let status = "normal";
+    let narration = `${month_label}の月末。クラスとの距離は大きく変わらず、次の月へ進んだ。`;
+
+    if (friendship >= rules.support_threshold) {
+      status = "support";
+      Object.keys(game_state.affection).forEach((heroine) => {
+        game_state.affection[heroine] = clamp(
+          game_state.affection[heroine] + rules.support_affection,
+          0,
+          800
+        );
+      });
+      narration = `${month_label}の月末。クラスメイトが行事の仕事を分けてくれた。全員との関係が少し近づき、次の月は大きな行事で体力を支えてもらえる。`;
+    } else if (friendship <= rules.rumor_threshold) {
+      const highest_value = Math.max(...Object.values(game_state.affection));
+      const highest_heroine = Object.keys(game_state.affection)
+        .find((heroine) => game_state.affection[heroine] === highest_value);
+      Object.keys(game_state.affection).forEach((heroine) => {
+        game_state.affection[heroine] = clamp(
+          game_state.affection[heroine] + rules.rumor_affection,
+          0,
+          800
+        );
+      });
+      if (highest_heroine) {
+        game_state.affection[highest_heroine] = clamp(
+          game_state.affection[highest_heroine] + rules.highest_heroine_extra,
+          0,
+          800
+        );
+      }
+      status = friendship <= rules.isolation_threshold ? "isolation" : "bad_rumor";
+      narration = status === "isolation"
+        ? `${month_label}の月末。行事の担当表に俺の名前を書ける欄がなく、悪い噂より先に孤立している事実が残った。`
+        : `${month_label}の月末。廊下で俺が近づくと話が止まり、説明しなかった空白が悪い噂で埋められていた。`;
+    }
+
+    game_state.monthly_judgment = { month: month_label, status };
+    game_state.monthly_history.push({
+      month: month_label,
+      friendship,
+      status,
+    });
+    update_hud();
+    show_system_dialogue(narration, `${month_label}・月末判定`, { type: "calendar_continue" });
+  }
+
   function apply_sprite_directive(node) {
     const directive = node.directive;
     if (node.operation === "sprites_set") {
@@ -431,6 +1041,17 @@
       name = "クラス友好度";
     }
 
+    if (
+      name === "体力"
+      && amount < 0
+      && game_state.monthly_judgment.status === "support"
+      && game_state.scheduled_runtime
+      && game_state.scheduled_runtime.type === "event"
+      && game_state.scheduled_runtime.tags.includes("support_eligible")
+    ) {
+      amount = -Math.max(1, Math.ceil(Math.abs(amount) * 0.7));
+    }
+
     if (name === "全ヒロイン好感度") {
       Object.keys(game_state.affection).forEach((heroine) => {
         game_state.affection[heroine] = clamp(game_state.affection[heroine] + amount, 0, 800);
@@ -441,6 +1062,24 @@
     if (name.endsWith("好感度")) {
       const heroine = name.replace(/好感度$/, "");
       if (Object.prototype.hasOwnProperty.call(game_state.affection, heroine)) {
+        if (
+          amount > 0
+          && game_state.active_visit
+          && game_state.active_visit.heroine === heroine
+        ) {
+          if (game_state.active_visit.low_energy) {
+            amount = Math.max(1, Math.floor(amount / 2));
+          }
+          if (game_state.active_visit.common_cap) {
+            const earned = game_state.visit_affection[heroine] || 0;
+            const remaining = Math.max(
+              0,
+              weekly_system.visit_common_affection_cap - earned
+            );
+            amount = Math.min(amount, remaining);
+            game_state.visit_affection[heroine] = earned + amount;
+          }
+        }
         game_state.affection[heroine] = clamp(game_state.affection[heroine] + amount, 0, 800);
       }
       return;
@@ -452,6 +1091,16 @@
         name === "所持金" ? -99999 : 0,
         STAT_CAPS[name]
       );
+      if (name === "体力" && game_state.stats.体力 === 0) {
+        game_state.force_rest_next = true;
+        if (
+          game_state.scheduled_runtime
+          && game_state.scheduled_runtime.type === "event"
+          && game_state.scheduled_runtime.tags.includes("major_event")
+        ) {
+          apply_event_exhaustion_penalty();
+        }
+      }
       return;
     }
 
@@ -673,17 +1322,49 @@
     };
   }
 
+  function is_aggressive_choice(option) {
+    return /全力|走|追い|一人で|二人で|本気|休まず|強行|直接|説得|止める|代わりに|最後まで|飛び込|急い|前へ出|取り返す/.test(
+      option.text || ""
+    );
+  }
+
   function show_choice(choice_group) {
     stop_automatic_modes();
     game_state.awaiting_choice_id = choice_group.id;
     selected_multi_options = new Set();
     const is_multi_choice = /二つまで|複数/.test(choice_group.prompt || "");
 
-    elements.choice_prompt.textContent = choice_group.prompt || "あなたなら、どうする？";
+    let visible_options = [...choice_group.options];
+    const low_energy = game_state.stats.体力 <= weekly_system.low_energy_threshold;
+    if (low_energy) {
+      const reduced_options = visible_options.filter((option) => !is_aggressive_choice(option));
+      if (reduced_options.length > 0) {
+        visible_options = reduced_options;
+      }
+    }
+    if (
+      game_state.monthly_judgment.status === "isolation"
+      && game_state.scheduled_runtime
+      && game_state.scheduled_runtime.tags.includes("class_event")
+      && visible_options.length > 2
+    ) {
+      visible_options = visible_options.slice(0, 2);
+    }
+
+    const restriction_note = [
+      low_energy && visible_options.length < choice_group.options.length ? "体力不足で一部非表示" : null,
+      game_state.monthly_judgment.status === "isolation"
+        && visible_options.length < choice_group.options.length
+        ? "孤立状態で選択肢減少"
+        : null,
+    ].filter(Boolean).join("／");
+    elements.choice_prompt.textContent = restriction_note
+      ? `${choice_group.prompt || "あなたなら、どうする？"}（${restriction_note}）`
+      : (choice_group.prompt || "あなたなら、どうする？");
     elements.choice_list.innerHTML = "";
     elements.choice_confirm_button.classList.toggle("is-hidden", !is_multi_choice);
 
-    choice_group.options.forEach((option, index) => {
+    visible_options.forEach((option, index) => {
       const option_condition = option.requirements && option.requirements.length > 0
         ? option.requirements
         : (option.condition_text || option.condition);
@@ -1083,6 +1764,14 @@
     while (index < scenario.nodes.length && safety_count < 12000) {
       safety_count += 1;
       index = resolve_branch_boundary(index);
+      if (
+        game_state.scheduled_runtime
+        && index >= game_state.scheduled_runtime.end_index
+      ) {
+        is_processing = false;
+        finish_scheduled_content();
+        return;
+      }
       const node = scenario.nodes[index];
       if (!node) {
         break;
@@ -1109,6 +1798,19 @@
         } else if (node.operation === "sprites_clear") {
           apply_clear_directive(node);
         } else if (node.operation === "choice_start") {
+          if (
+            game_state.scheduled_runtime
+            && game_state.scheduled_runtime.type === "event"
+            && game_state.scheduled_runtime.exhausted
+          ) {
+            is_processing = false;
+            show_system_dialogue(
+              "立っているのも難しくなり、行事の後半は保健室で休むことになった。",
+              "行事後半・不参加",
+              { type: "scheduled_finish" }
+            );
+            return;
+          }
           const choice_group = scenario.get_choice_group(node.choice_group_id);
           if (choice_group) {
             is_processing = false;
@@ -1155,6 +1857,7 @@
       || elements.ending_screen.classList.contains("is-hidden") === false
       || elements.modal_layer.classList.contains("is-hidden") === false
       || elements.choice_panel.classList.contains("is-hidden") === false
+      || elements.weekly_panel.classList.contains("is-hidden") === false
     ) {
       return;
     }
@@ -1162,6 +1865,23 @@
     if (typing_timer) {
       complete_typewriter();
       play_ui_sound(460);
+      return;
+    }
+
+    if (game_state.system_dialogue) {
+      const resume = game_state.system_resume;
+      game_state.system_dialogue = null;
+      game_state.system_resume = null;
+      play_ui_sound(520);
+      if (resume && resume.type === "visit_start") {
+        start_visit_section(resume.section_reference);
+      } else if (resume && resume.type === "scheduled_finish") {
+        finish_scheduled_content();
+      } else if (resume && resume.type === "calendar_continue") {
+        start_current_calendar_slot();
+      } else {
+        advance_calendar_position();
+      }
       return;
     }
 
@@ -1256,6 +1976,20 @@
       ...save_data.state,
       stats: { ...INITIAL_STATS, ...(save_data.state.stats || {}) },
       sprites: { left: null, center: null, right: null, ...(save_data.state.sprites || {}) },
+      action_counts: { ...(save_data.state.action_counts || {}) },
+      visit_counts: {
+        ...create_new_state().visit_counts,
+        ...(save_data.state.visit_counts || {}),
+      },
+      visit_affection: {
+        ...create_new_state().visit_affection,
+        ...(save_data.state.visit_affection || {}),
+      },
+      monthly_judgment: {
+        month: null,
+        status: "normal",
+        ...(save_data.state.monthly_judgment || {}),
+      },
     };
     apply_scene_state();
 
@@ -1266,6 +2000,20 @@
     }
 
     set_screen("game");
+    if (game_state.awaiting_weekly_action) {
+      show_weekly_panel();
+      show_toast("セーブデータを読み込みました");
+      return;
+    }
+    if (game_state.system_dialogue) {
+      show_system_dialogue(
+        game_state.system_dialogue.text,
+        game_state.system_dialogue.title,
+        game_state.system_resume
+      );
+      show_toast("セーブデータを読み込みました");
+      return;
+    }
     if (game_state.awaiting_choice_id) {
       const choice_group = scenario.get_choice_group(game_state.awaiting_choice_id);
       if (choice_group) {
@@ -1329,8 +2077,25 @@
     const inventory_html = inventory.length > 0
       ? inventory.map((item) => `<span class="inventory-chip">${escape_html(item)}</span>`).join("")
       : "<p class=\"empty-note\">まだ大切なものや記憶はありません。</p>";
+    const judgment_labels = {
+      normal: "通常",
+      support: "クラス支援",
+      bad_rumor: "悪い噂",
+      isolation: "孤立",
+    };
+    const visit_rows = Object.entries(game_state.visit_counts).map(([heroine, count]) => `
+      <div class="affection-row">
+        <span class="affection-name">${escape_html(heroine)}</span>
+        <span class="affection-track"><span class="affection-fill" style="width:${clamp((game_state.visit_affection[heroine] || 0) / 0.6, 0, 100)}%"></span></span>
+        <span class="affection-value">${count}回／${game_state.visit_affection[heroine] || 0}</span>
+      </div>
+    `).join("");
 
     open_modal("PLAYER STATUS", "颯真の現在地", `
+      <section class="modal-section schedule-summary">
+        <p><strong>${escape_html(game_state.current_date)}</strong>　${escape_html(game_state.current_week_label)}・${escape_html(game_state.current_slot_label)}</p>
+        <p>月末判定：${escape_html(judgment_labels[game_state.monthly_judgment.status] || "通常")}${game_state.monthly_judgment.month ? `（${escape_html(game_state.monthly_judgment.month)}）` : ""}</p>
+      </section>
       <div class="status-layout">
         <section class="modal-section">
           <h3 class="modal-section-title">パラメータ</h3>
@@ -1342,9 +2107,58 @@
         </section>
       </div>
       <section class="modal-section" style="margin-top:1rem">
+        <h3 class="modal-section-title">通常訪問（回数／共通ルート獲得好感度）</h3>
+        <div class="affection-list">${visit_rows}</div>
+      </section>
+      <section class="modal-section" style="margin-top:1rem">
         <h3 class="modal-section-title">思い出・所持品</h3>
         <div class="inventory-chips">${inventory_html}</div>
       </section>
+    `);
+  }
+
+  function open_calendar_modal() {
+    const context = get_current_calendar_context();
+    if (!context.month) {
+      open_modal("WEEKLY PLAN", "予定表", "<p class=\"empty-note\">予定はすべて終了しました。</p>");
+      return;
+    }
+
+    const rows = [];
+    context.month.weeks.forEach((week, week_index) => {
+      week.slots.forEach((source_slot, slot_index) => {
+        const slot = resolve_calendar_slot(source_slot);
+        const is_current = (
+          week_index === game_state.calendar_week_index
+          && slot_index === game_state.calendar_slot_index
+        );
+        const is_completed = (
+          week_index < game_state.calendar_week_index
+          || (
+            week_index === game_state.calendar_week_index
+            && slot_index < game_state.calendar_slot_index
+          )
+        );
+        rows.push(`
+          <article class="calendar-row${is_current ? " is-current" : ""}${is_completed ? " is-completed" : ""}">
+            <span class="calendar-date">${escape_html(slot.date)}</span>
+            <span class="calendar-slot">${escape_html(slot.slot_label)}</span>
+            <strong>${escape_html(slot.kind === "event" ? slot.title : "自由行動")}</strong>
+          </article>
+        `);
+      });
+    });
+
+    const result_labels = {
+      normal: "通常",
+      support: "クラス支援",
+      bad_rumor: "悪い噂",
+      isolation: "孤立",
+    };
+    open_modal("WEEKLY PLAN", `${context.month.label}の予定`, `
+      <p class="calendar-explanation">1か月4週・週3枠。強制イベントは自由行動枠を置き換えます。</p>
+      <div class="calendar-list">${rows.join("")}</div>
+      <p class="calendar-result">現在の月末効果：${escape_html(result_labels[game_state.monthly_judgment.status] || "通常")}</p>
     `);
   }
 
@@ -1505,6 +2319,7 @@
     document.getElementById("title_load_button").addEventListener("click", () => open_save_modal("load"));
     document.getElementById("title_settings_button").addEventListener("click", open_settings_modal);
     document.getElementById("status_button").addEventListener("click", open_status_modal);
+    document.getElementById("calendar_button").addEventListener("click", open_calendar_modal);
     document.getElementById("energy_button").addEventListener("click", open_status_modal);
     document.getElementById("money_button").addEventListener("click", open_status_modal);
     document.getElementById("save_button").addEventListener("click", () => open_save_modal("save"));
@@ -1514,6 +2329,7 @@
     document.getElementById("auto_button").addEventListener("click", toggle_auto);
     document.getElementById("skip_button").addEventListener("click", toggle_skip);
     document.getElementById("quick_save_button").addEventListener("click", () => quick_save(QUICK_SAVE_KEY, true));
+    elements.weekly_back_button.addEventListener("click", show_weekly_panel);
     document.getElementById("advance_surface").addEventListener("click", advance_story);
     elements.dialogue_box.addEventListener("click", (event) => {
       if (!event.target.closest("button")) {

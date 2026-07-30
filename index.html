@@ -94,6 +94,11 @@
           <span class="chapter-title" id="chapter_title">四月のオフサイド</span>
         </div>
         <div class="status-pills" aria-label="現在の状態">
+          <div class="status-pill status-pill-calendar" aria-label="現在の日付と行動枠">
+            <span class="status-pill-label" id="week_value">4月 第1週</span>
+            <span class="status-pill-value" id="date_value">4月8日</span>
+            <span class="status-pill-slot" id="slot_value">平日行動1</span>
+          </div>
           <button class="status-pill" id="energy_button" type="button" aria-label="ステータスを開く">
             <span class="status-pill-label">体力</span>
             <span class="status-pill-value" id="energy_value">100</span>
@@ -109,6 +114,10 @@
         <button class="quick-button" id="status_button" type="button">
           <span class="quick-icon" aria-hidden="true">◆</span>
           <span>STATUS</span>
+        </button>
+        <button class="quick-button" id="calendar_button" type="button">
+          <span class="quick-icon" aria-hidden="true">◇</span>
+          <span>PLAN</span>
         </button>
         <button class="quick-button" id="save_button" type="button">
           <span class="quick-icon" aria-hidden="true">▣</span>
@@ -129,6 +138,27 @@
         <p class="chapter-splash-route" id="chapter_splash_route">COMMON ROUTE</p>
         <p class="chapter-splash-title" id="chapter_splash_title">4月8日・始業式</p>
       </div>
+
+      <section class="weekly-panel is-hidden" id="weekly_panel" aria-labelledby="weekly_title">
+        <header class="weekly-header">
+          <div>
+            <p class="weekly-kicker" id="weekly_kicker">4月 第1週・休日行動1</p>
+            <h2 id="weekly_title">この日の行動を選ぶ</h2>
+          </div>
+          <div class="weekly-vitals" aria-label="行動選択時の状態">
+            <span>体力 <strong id="weekly_energy_value">100</strong></span>
+            <span>所持金 <strong id="weekly_money_value">18,000円</strong></span>
+          </div>
+        </header>
+        <p class="weekly-note" id="weekly_note">
+          行動はこの枠を一つ使用します。体力と所持金を確認して選んでください。
+        </p>
+        <div class="weekly-category-tabs" id="weekly_category_tabs" aria-label="行動カテゴリ"></div>
+        <div class="weekly-action-grid" id="weekly_action_grid"></div>
+        <button class="weekly-back is-hidden" id="weekly_back_button" type="button">
+          自由行動一覧へ戻る
+        </button>
+      </section>
 
       <section class="choice-panel is-hidden" id="choice_panel" aria-labelledby="choice_prompt">
         <div class="choice-heading">
@@ -203,7 +233,7 @@
     <div class="toast is-hidden" id="toast" role="status" aria-live="polite"></div>
   </main>
 
-  <script src="scenario.js?v=2" defer></script>
-  <script src="game.js?v=3" defer></script>
+  <script src="scenario.js?v=3" defer></script>
+  <script src="game.js?v=4" defer></script>
 </body>
 </html>

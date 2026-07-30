@@ -28,9 +28,11 @@
 }(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const CONTENT_SHA256 = "5c44e1f4e3ffee40d486c927b2f74964c6c6fda09a02080ca438e47eff46aa50";
+  const CONTENT_SHA256 = "856801acedadcc8f0e790fd83bd50ff4c2ebe1c4d25e0c16c351c56a6d69ae1b";
   const ORIGIN_SNAPSHOT_SHA256 = "a3c333a21eeb6c3cb7ce1de26f3187d75000f57df511666c473f9784fcfb6414";
+  const DOCUMENT_REVISION_SHA256 = "d0d5ad0833402ca4666f2b38d9718eec8a70052f18ebfc8d865f699afe9706c9";
   const SOURCE_LINE_COUNT = 9238;
+  const DOCUMENT_LINE_COUNT = 9324;
   const CHARACTER_KEYS = {
   "颯真": "natsumi",
   "珠梨": "juri",
@@ -3717,7 +3719,7 @@
     "speaker": "奏花",
     "character_id": "souka",
     "channel": "dialogue",
-    "text": "ではゼロも役に立っています",
+    "text": "ではゼロも役に立っていますね",
     "quote_style": "speech"
   },
   {
@@ -96928,8 +96930,763 @@
     "stage_effect": 1
   },
   "backgrounds": 20,
-  "character_images": 24
+  "character_images": 24,
+  "weekly_actions": 15,
+  "action_narratives": 45,
+  "calendar_event_dates": 75
 };
+
+  const WEEKLY_SYSTEM = (function () {
+    const slot_labels = Object.freeze({
+      weekday_1: "平日行動1",
+      weekday_2: "平日行動2",
+      holiday_1: "休日行動1",
+    });
+
+    function free_slot(date, slot_type) {
+      return {
+        date,
+        slot_type,
+        slot_label: slot_labels[slot_type],
+        kind: "free",
+      };
+    }
+
+    function event_slot(date, slot_type, section_key, title, options) {
+      const event_options = options || {};
+      return {
+        date,
+        slot_type,
+        slot_label: slot_labels[slot_type],
+        kind: "event",
+        section_key,
+        title,
+        heroines: event_options.heroines || [],
+        tags: event_options.tags || [],
+      };
+    }
+
+    function route_slot(date, slot_type, events_by_route) {
+      return {
+        date,
+        slot_type,
+        slot_label: slot_labels[slot_type],
+        kind: "route",
+        events_by_route,
+      };
+    }
+
+    const free_actions = [
+      {
+        id: "soccer_normal",
+        section_key: "W01",
+        name: "サッカー部の通常練習",
+        category: "学校",
+        effect_label: "運動+14・体力-14・友好度+2",
+        effects: [
+          { target: "運動", amount: 14 },
+          { target: "体力", amount: -14 },
+          { target: "クラス友好度", amount: 2 },
+        ],
+        tags: ["club", "strenuous"],
+        background: "schoolyard.png",
+        sprite: "natsumi_smiling.png",
+        narratives: [
+          "味方の位置を見てパスを出すと、得点しなくてもボールが前へ進むたび気分が軽くなった。",
+          "声を出して空いた場所を伝えるうち、ばらばらだった動きが少しずつ一つの形になった。",
+          "最後のミニゲームでは一本だけ自分で狙い、外れた後のこぼれ球を仲間へつないだ。",
+        ],
+      },
+      {
+        id: "soccer_special",
+        section_key: "W02",
+        name: "サッカー部の特別練習",
+        category: "学校",
+        effect_label: "運動+22・体力-24・友好度+3",
+        effects: [
+          { target: "運動", amount: 22 },
+          { target: "体力", amount: -24 },
+          { target: "クラス友好度", amount: 3 },
+        ],
+        tags: ["club", "strenuous"],
+        background: "beach.png",
+        sprite: "natsumi_embarrassed.png",
+        narratives: [
+          "砂に足を取られながら走り切り、最後の一本では隣の部員と同時に線を越えた。",
+          "普段より重いメニューに息が上がったが、きつい時ほど周りを見る余裕をなくさないようにした。",
+          "練習が終わるころには足が笑っていたけれど、昨日より速くなった実感だけは残った。",
+        ],
+      },
+      {
+        id: "self_study",
+        section_key: "W03",
+        name: "放課後の自習",
+        category: "学校",
+        effect_label: "知識+15・体力-9",
+        effects: [
+          { target: "知識", amount: 15 },
+          { target: "体力", amount: -9 },
+        ],
+        tags: [],
+        background: "classroom_evening.png",
+        sprite: "natsumi_nomal.png",
+        narratives: [
+          "解けた式の横へ小さな丸を書いていくと、外が暗くなるころには一ページ分増えていた。",
+          "苦手な問題を後回しにせず一問だけ粘ると、似た形の問題まで続けて解けた。",
+          "教室の時計を気にせずノートへ向かい、曖昧だった公式を自分の言葉で説明できるようにした。",
+        ],
+      },
+      {
+        id: "library_research",
+        section_key: "W04",
+        name: "図書室で調べもの",
+        category: "学校",
+        effect_label: "知識+11・魅力+3・体力-8",
+        effects: [
+          { target: "知識", amount: 11 },
+          { target: "魅力", amount: 3 },
+          { target: "体力", amount: -8 },
+        ],
+        tags: [],
+        background: "classroom_day.png",
+        sprite: "natsumi_nomal.png",
+        narratives: [
+          "必要な部分を要約してノートへ写すと、知らなかった言葉が話せる話題に変わった。",
+          "棚を一周して別々の本を読み比べると、最初の一冊だけでは見えなかった違いに気づいた。",
+          "調べる目的を三つに絞ったおかげで、閉館前に知りたかった答えと次の疑問を持ち帰れた。",
+        ],
+      },
+      {
+        id: "classmate_talk",
+        section_key: "W05",
+        name: "クラスメイトと会話",
+        category: "交流",
+        effect_label: "話術+11・友好度+5・体力-5",
+        effects: [
+          { target: "話術", amount: 11 },
+          { target: "クラス友好度", amount: 5 },
+          { target: "体力", amount: -5 },
+        ],
+        tags: ["conversation"],
+        background: "classroom_evening.png",
+        sprite: "natsumi_nomal.png",
+        narratives: [
+          "掃除当番の相談から昨日の試合の話まで続き、教室で名前を呼ばれる回数が少し増えた。",
+          "自分から昼休みの輪へ入ってみると、聞き役のつもりが次の遊びの予定まで決まっていた。",
+          "くだらない話にも本気で返しているうち、困った時に声をかけ合える距離へ近づけた気がした。",
+        ],
+      },
+      {
+        id: "check_trends",
+        section_key: "W06",
+        name: "SNSや流行を確認",
+        category: "交流",
+        effect_label: "話術+7・魅力+5・体力-4",
+        effects: [
+          { target: "話術", amount: 7 },
+          { target: "魅力", amount: 5 },
+          { target: "体力", amount: -4 },
+        ],
+        tags: [],
+        background: "classroom_evening.png",
+        sprite: "natsumi_nomal.png",
+        narratives: [
+          "話題の曲や動画を追ってみると、知らない名前ばかりだった画面に会話の入口が増えていった。",
+          "流行を眺めるだけで終わらせず、なぜ人気なのか考えると人へ話せる面白さが見えてきた。",
+          "放課後の話題へ置いていかれない程度に新しい情報を拾い、使いすぎる前に端末を閉じた。",
+        ],
+      },
+      {
+        id: "watch_movie",
+        section_key: "W07",
+        name: "映画を見る",
+        category: "町",
+        effect_label: "魅力+17・話術+4・1,800円・体力+5",
+        price: 1800,
+        effects: [
+          { target: "魅力", amount: 17 },
+          { target: "話術", amount: 4 },
+          { target: "所持金", amount: -1800 },
+          { target: "体力", amount: 5 },
+        ],
+        tags: ["outing"],
+        background: "shopping_street.png",
+        sprite: "natsumi_embarrassed.png",
+        narratives: [
+          "主人公が最後に気持ちを伝える場面を見て、言わないままより不格好でも口にする方がいいと思った。",
+          "笑う場面では素直に笑い、静かな場面では隣の席まで息を止めたような時間を過ごした。",
+          "エンドロールが終わるまで席を立たずにいると、見慣れた町の景色まで少し違って見えた。",
+        ],
+      },
+      {
+        id: "walk_town",
+        section_key: "W08",
+        name: "町を散策する",
+        category: "町",
+        effect_label: "魅力+9・容姿+3・500円・体力-6",
+        price: 500,
+        effects: [
+          { target: "魅力", amount: 9 },
+          { target: "容姿", amount: 3 },
+          { target: "所持金", amount: -500 },
+          { target: "体力", amount: -6 },
+        ],
+        tags: ["outing"],
+        background: "shopping_street.png",
+        sprite: "natsumi_nomal.png",
+        narratives: [
+          "季節の飾りや店の音を眺めながら歩くと、急いでいる時には見えない会話の種がいくつも見つかった。",
+          "いつも曲がらない路地へ入ってみると、小さな店と海へ抜ける近道を覚えられた。",
+          "誰かと来た時に教えたい場所を探して歩き、気づけば町の案内なら少しできそうになっていた。",
+        ],
+      },
+      {
+        id: "buy_clothes",
+        section_key: "W09",
+        name: "洋服を購入する",
+        category: "身だしなみ",
+        effect_label: "容姿+21・魅力+5・5,000円",
+        price: 5000,
+        effects: [
+          { target: "容姿", amount: 21 },
+          { target: "魅力", amount: 5 },
+          { target: "所持金", amount: -5000 },
+        ],
+        tags: ["outing"],
+        background: "shopping_street.png",
+        sprite: "natsumi_smiling.png",
+        narratives: [
+          "鏡の前で何度も迷った末に、いつもの無難な色より少し明るい上着を選んだ。",
+          "店員の意見を聞きながら肩や丈を比べると、似合う服は値札だけでは決まらないと分かった。",
+          "人に会う日の自分を想像して一着選ぶと、新しい服と一緒に話しかける勇気も増えた気がした。",
+        ],
+      },
+      {
+        id: "hair_salon",
+        section_key: "W10",
+        name: "美容室へ行く",
+        category: "身だしなみ",
+        effect_label: "容姿+25・3,500円・体力+3",
+        price: 3500,
+        effects: [
+          { target: "容姿", amount: 25 },
+          { target: "所持金", amount: -3500 },
+          { target: "体力", amount: 3 },
+        ],
+        tags: ["outing"],
+        background: "shopping_street.png",
+        sprite: "natsumi_nomal.png",
+        narratives: [
+          "眼鏡にかからない長さへ整えてもらうと、鏡の中の表情まで少し明るくなった。",
+          "朝に直しやすい髪型を相談し、寝癖との長い戦いをようやく短くできそうだと思った。",
+          "切った髪が床へ落ちるのを眺めながら、次に誰かと会う時の反応を少しだけ期待した。",
+        ],
+      },
+      {
+        id: "part_time_job",
+        section_key: "W11",
+        name: "アルバイト",
+        category: "町",
+        effect_label: "所持金+3,200円・体力-20・友好度-1",
+        effects: [
+          { target: "所持金", amount: 3200 },
+          { target: "体力", amount: -20 },
+          { target: "クラス友好度", amount: -1 },
+        ],
+        tags: ["strenuous"],
+        background: "cafe.png",
+        sprite: "natsumi_embarrassed.png",
+        narratives: [
+          "笑顔と皿を落とさないよう店内を動き回り、働いて得た金額の重さを足の疲れで覚えた。",
+          "注文の順番を頭へ入れて先回りできた時は、部活でいいパスを出した時に少し似ていた。",
+          "忙しい時間を店員同士で声をかけ合って越え、財布は軽くならなかった代わりに体が重くなった。",
+        ],
+      },
+      {
+        id: "help_class",
+        section_key: "W12",
+        name: "クラスの仕事を手伝う",
+        category: "交流",
+        effect_label: "魅力+5・友好度+10・体力-12",
+        effects: [
+          { target: "魅力", amount: 5 },
+          { target: "クラス友好度", amount: 10 },
+          { target: "体力", amount: -12 },
+        ],
+        tags: ["class"],
+        background: "classroom_evening.png",
+        sprite: "natsumi_nomal.png",
+        narratives: [
+          "掲示物の位置をみんなで確かめると、一人なら三回曲げそうな作業が一度で終わった。",
+          "面倒そうな仕事を一つ引き受けたら別の誰かも手を挙げ、放課後の教室が急ににぎやかになった。",
+          "名前のつかない雑用を片づけていくうち、次の準備では最初から相談へ呼ばれるようになった。",
+        ],
+      },
+      {
+        id: "rest_home",
+        section_key: "W13",
+        name: "自宅で休む",
+        category: "休養",
+        effect_label: "体力+38",
+        effects: [
+          { target: "体力", amount: 38 },
+        ],
+        tags: ["rest"],
+        background: "classroom_evening.png",
+        sprite: "natsumi_nomal.png",
+        narratives: [
+          "予定を入れず早めに眠ると、誰かの頼みを断った罪悪感より体の軽さが先に戻ってきた。",
+          "端末を伏せて長く眠り、何もしない時間も次の約束を守るために必要だと思い直した。",
+          "温かい物を食べてゆっくり過ごすと、焦っていた考えまで一緒に落ち着いていった。",
+        ],
+      },
+      {
+        id: "light_exercise",
+        section_key: "W14",
+        name: "軽く運動して休む",
+        category: "休養",
+        effect_label: "運動+5・体力+22",
+        effects: [
+          { target: "運動", amount: 5 },
+          { target: "体力", amount: 22 },
+        ],
+        tags: ["rest"],
+        background: "beach.png",
+        sprite: "natsumi_smiling.png",
+        narratives: [
+          "海辺を軽く走り、追い込みすぎず呼吸が整うところで切り上げた。",
+          "ボールへ触る時間を短めにして体をほぐすと、休むだけの日より気分よく眠れそうだった。",
+          "記録を伸ばすことより明日に疲れを残さないことを選び、最後はゆっくり歩いて帰った。",
+        ],
+      },
+      {
+        id: "heroine_visit",
+        section_key: "W15",
+        name: "ヒロインのいる場所へ行く",
+        category: "交流",
+        effect_label: "好感度+4～10・体力-6～12",
+        effects: [],
+        tags: ["visit"],
+        background: "school_hallway.png",
+        sprite: "natsumi_nomal.png",
+        narratives: [
+          "用事を作って会いに行くのではなく、今日は話したいからその場所へ向かった。",
+          "前より自然に扉を開けられるようになり、顔を見た瞬間に次の話題が浮かんだ。",
+          "同じ道を歩いているのに、会えるかもしれないと思うだけで目的地までの距離が短く感じた。",
+        ],
+      },
+    ];
+
+    const heroine_visits = {
+      J: {
+        heroine: "珠梨",
+        character_id: "juri",
+        locations: ["電子技術研究部"],
+        section_keys: ["HJ1", "HJ2", "HJ3", "HJ4", "HJ5", "HJ6"],
+        repeat_section_title: "HJ7以降",
+        energy_cost: 6,
+      },
+      K: {
+        heroine: "奏花",
+        character_id: "souka",
+        locations: ["電子技術研究部"],
+        section_keys: ["HK1", "HK2", "HK3", "HK4", "HK5", "HK6"],
+        repeat_section_title: "HK7以降",
+        energy_cost: 8,
+      },
+      T: {
+        heroine: "翔希子",
+        character_id: "shokiko",
+        locations: ["音楽室", "中庭"],
+        section_keys: ["HT1", "HT2", "HT3", "HT4", "HT5", "HT6"],
+        repeat_section_title: "HT7以降",
+        energy_cost: 9,
+      },
+      M: {
+        heroine: "美由紀",
+        character_id: "miyuki",
+        locations: ["ゲームセンター", "屋上"],
+        section_keys: ["HM1", "HM2", "HM3", "HM4", "HM5", "HM6"],
+        repeat_section_title: "HM7以降",
+        energy_cost: 12,
+      },
+      Y: {
+        heroine: "湘爾",
+        character_id: "shoji",
+        locations: ["弓道場", "和室"],
+        section_keys: ["HY1", "HY2", "HY3", "HY4", "HY5", "HY6"],
+        repeat_section_title: "HY7以降",
+        energy_cost: 10,
+      },
+    };
+
+    const common_months = [
+      {
+        month: 4,
+        label: "4月",
+        weeks: [
+          { week: 1, slots: [
+            event_slot("4月8日", "weekday_1", "C01-1", "始業式", { heroines: ["珠梨", "湘爾"], tags: ["class_event"] }),
+            event_slot("4月11日", "weekday_2", "C01-2", "謎の延長コード", { heroines: ["珠梨", "奏花"] }),
+            free_slot("4月13日", "holiday_1"),
+          ] },
+          { week: 2, slots: [
+            free_slot("4月15日", "weekday_1"),
+            event_slot("4月18日", "weekday_2", "C02", "部活動紹介", { heroines: ["珠梨", "奏花", "翔希子", "美由紀", "湘爾"], tags: ["school_event", "major_event"] }),
+            free_slot("4月20日", "holiday_1"),
+          ] },
+          { week: 3, slots: [
+            free_slot("4月22日", "weekday_1"),
+            event_slot("4月25日", "weekday_2", "C03", "青い星の記録媒体", { heroines: ["珠梨", "奏花", "翔希子", "美由紀", "湘爾"] }),
+            free_slot("4月27日", "holiday_1"),
+          ] },
+          { week: 4, slots: [
+            free_slot("4月28日", "weekday_1"),
+            free_slot("4月29日", "holiday_1"),
+            free_slot("4月30日", "weekday_2"),
+          ] },
+        ],
+      },
+      {
+        month: 5,
+        label: "5月",
+        weeks: [
+          { week: 1, slots: [
+            event_slot("5月3日", "holiday_1", "C04", "連休の商店街", { heroines: ["珠梨", "奏花", "翔希子", "美由紀", "湘爾"], tags: ["outing"] }),
+            free_slot("5月7日", "weekday_1"),
+            free_slot("5月9日", "weekday_2"),
+          ] },
+          { week: 2, slots: [
+            free_slot("5月13日", "weekday_1"),
+            event_slot("5月16日", "weekday_2", "C05", "中間試験対策会", { heroines: ["珠梨", "奏花", "翔希子", "美由紀", "湘爾"], tags: ["class_event"] }),
+            free_slot("5月18日", "holiday_1"),
+          ] },
+          { week: 3, slots: [
+            free_slot("5月20日", "weekday_1"),
+            free_slot("5月23日", "weekday_2"),
+            free_slot("5月25日", "holiday_1"),
+          ] },
+          { week: 4, slots: [
+            free_slot("5月27日", "weekday_1"),
+            free_slot("5月30日", "weekday_2"),
+            free_slot("5月31日", "holiday_1"),
+          ] },
+        ],
+      },
+      {
+        month: 6,
+        label: "6月",
+        weeks: [
+          { week: 1, slots: [
+            event_slot("6月3日", "weekday_1", "C06", "傘が一本足りない", { heroines: ["珠梨", "奏花", "翔希子", "美由紀", "湘爾"] }),
+            free_slot("6月6日", "weekday_2"),
+            free_slot("6月8日", "holiday_1"),
+          ] },
+          { week: 2, slots: [
+            free_slot("6月10日", "weekday_1"),
+            event_slot("6月13日", "weekday_2", "C07", "目立たない準備", { heroines: ["珠梨", "奏花", "翔希子", "美由紀", "湘爾"], tags: ["class_event", "school_event"] }),
+            event_slot("6月14日", "holiday_1", "C08", "体育祭当日", { heroines: ["珠梨", "奏花", "翔希子", "美由紀", "湘爾"], tags: ["class_event", "school_event", "major_event", "support_eligible"] }),
+          ] },
+          { week: 3, slots: [
+            free_slot("6月17日", "weekday_1"),
+            event_slot("6月20日", "weekday_2", "C09", "勝ったクラスと消えた封筒", { heroines: ["珠梨", "湘爾"], tags: ["class_event"] }),
+            free_slot("6月22日", "holiday_1"),
+          ] },
+          { week: 4, slots: [
+            free_slot("6月24日", "weekday_1"),
+            event_slot("6月27日", "weekday_2", "C10", "三つの放課後", { heroines: ["珠梨", "奏花", "翔希子", "湘爾"] }),
+            free_slot("6月29日", "holiday_1"),
+          ] },
+        ],
+      },
+      {
+        month: 7,
+        label: "7月",
+        weeks: [
+          { week: 1, slots: [
+            event_slot("7月1日", "weekday_1", "C11", "夏服と写真撮影", { heroines: ["珠梨", "奏花", "翔希子", "美由紀", "湘爾"], tags: ["class_event"] }),
+            free_slot("7月4日", "weekday_2"),
+            free_slot("7月6日", "holiday_1"),
+          ] },
+          { week: 2, slots: [
+            event_slot("7月8日", "weekday_1", "C12", "期末試験と消える予定", { heroines: ["奏花"] }),
+            free_slot("7月11日", "weekday_2"),
+            free_slot("7月13日", "holiday_1"),
+          ] },
+          { week: 3, slots: [
+            free_slot("7月15日", "weekday_1"),
+            event_slot("7月18日", "weekday_2", "C13", "夏の予定表", { heroines: ["珠梨", "奏花", "翔希子", "美由紀", "湘爾"], tags: ["class_event"] }),
+            free_slot("7月20日", "holiday_1"),
+          ] },
+          { week: 4, slots: [
+            free_slot("7月22日", "weekday_1"),
+            free_slot("7月25日", "weekday_2"),
+            free_slot("7月27日", "holiday_1"),
+          ] },
+        ],
+      },
+      {
+        month: 8,
+        label: "8月",
+        weeks: [
+          { week: 1, slots: [
+            free_slot("8月1日", "weekday_1"),
+            free_slot("8月3日", "holiday_1"),
+            free_slot("8月5日", "weekday_2"),
+          ] },
+          { week: 2, slots: [
+            event_slot("8月8日", "weekday_1", "C14", "海辺のボールと壊れた方位磁針", { heroines: ["奏花"], tags: ["outing", "major_event"] }),
+            free_slot("8月10日", "holiday_1"),
+            free_slot("8月12日", "weekday_2"),
+          ] },
+          { week: 3, slots: [
+            free_slot("8月15日", "weekday_1"),
+            event_slot("8月17日", "holiday_1", "C15", "夏祭り", { heroines: ["珠梨", "奏花", "翔希子", "美由紀", "湘爾"], tags: ["outing", "major_event"] }),
+            free_slot("8月19日", "weekday_2"),
+          ] },
+          { week: 4, slots: [
+            free_slot("8月25日", "weekday_1"),
+            free_slot("8月29日", "weekday_2"),
+            event_slot("8月31日", "holiday_1", "C16", "夏休み最後の停電", { heroines: ["珠梨", "奏花", "翔希子", "美由紀", "湘爾"], tags: ["school_event", "major_event"] }),
+          ] },
+        ],
+      },
+      {
+        month: 9,
+        label: "9月",
+        transition_only: true,
+        weeks: [
+          { week: 1, slots: [
+            event_slot("9月2日", "weekday_1", "R00", "文化祭準備の依頼", { heroines: ["珠梨", "奏花", "翔希子", "美由紀", "湘爾"], tags: ["route_gate", "culture_prep"] }),
+          ] },
+        ],
+      },
+    ];
+
+    const route_months = [
+      {
+        month: 9,
+        label: "9月",
+        weeks: [
+          { week: 1, slots: [
+            route_slot("9月5日", "weekday_2", { J: "J1", K: "K1", T: "T1", M: "M1", Y: "Y1" }),
+            free_slot("9月7日", "holiday_1"),
+          ] },
+          { week: 2, slots: [
+            free_slot("9月9日", "weekday_1"),
+            route_slot("9月12日", "weekday_2", { T: "T2", M: "M2", Y: "Y2" }),
+            free_slot("9月14日", "holiday_1"),
+          ] },
+          { week: 3, slots: [
+            free_slot("9月16日", "weekday_1"),
+            route_slot("9月19日", "weekday_2", { J: "J2", K: "K2" }),
+            free_slot("9月21日", "holiday_1"),
+          ] },
+          { week: 4, slots: [
+            free_slot("9月23日", "weekday_1"),
+            route_slot("9月26日", "weekday_2", { K: "K3" }),
+            free_slot("9月28日", "holiday_1"),
+          ] },
+        ],
+      },
+      {
+        month: 10,
+        label: "10月",
+        weeks: [
+          { week: 1, slots: [
+            route_slot("10月3日", "weekday_1", { M: "M3" }),
+            free_slot("10月5日", "holiday_1"),
+            free_slot("10月7日", "weekday_2"),
+          ] },
+          { week: 2, slots: [
+            route_slot("10月10日", "weekday_1", { J: "J3", K: "K4", T: "T3", Y: "Y3" }),
+            free_slot("10月12日", "holiday_1"),
+            free_slot("10月14日", "weekday_2"),
+          ] },
+          { week: 3, slots: [
+            route_slot("10月17日", "weekday_1", { M: "M4" }),
+            free_slot("10月19日", "holiday_1"),
+            route_slot("10月20日", "weekday_2", { M: "M5" }),
+          ] },
+          { week: 4, slots: [
+            route_slot("10月24日", "weekday_1", { J: "J4", K: "K5" }),
+            route_slot("10月25日", "holiday_1", { J: "J5", K: "K6", T: "T4", M: "M6", Y: "Y4" }),
+            route_slot("10月31日", "weekday_2", { T: "T5", Y: "Y5" }),
+          ] },
+        ],
+      },
+      {
+        month: 11,
+        label: "11月",
+        weeks: [
+          { week: 1, slots: [
+            free_slot("11月4日", "weekday_1"),
+            free_slot("11月7日", "weekday_2"),
+            free_slot("11月9日", "holiday_1"),
+          ] },
+          { week: 2, slots: [
+            free_slot("11月11日", "weekday_1"),
+            route_slot("11月14日", "weekday_2", { J: "J6", T: "T6", Y: "Y6" }),
+            route_slot("11月16日", "holiday_1", { K: "K7" }),
+          ] },
+          { week: 3, slots: [
+            free_slot("11月18日", "weekday_1"),
+            route_slot("11月21日", "weekday_2", { M: "M7" }),
+            free_slot("11月23日", "holiday_1"),
+          ] },
+          { week: 4, slots: [
+            free_slot("11月25日", "weekday_1"),
+            route_slot("11月28日", "weekday_2", { Y: "Y7" }),
+            free_slot("11月30日", "holiday_1"),
+          ] },
+        ],
+      },
+      {
+        month: 12,
+        label: "12月",
+        weeks: [
+          { week: 1, slots: [
+            free_slot("12月2日", "weekday_1"),
+            free_slot("12月5日", "weekday_2"),
+            free_slot("12月7日", "holiday_1"),
+          ] },
+          { week: 2, slots: [
+            free_slot("12月9日", "weekday_1"),
+            free_slot("12月12日", "weekday_2"),
+            free_slot("12月14日", "holiday_1"),
+          ] },
+          { week: 3, slots: [
+            free_slot("12月16日", "weekday_1"),
+            free_slot("12月19日", "weekday_2"),
+            free_slot("12月21日", "holiday_1"),
+          ] },
+          { week: 4, slots: [
+            route_slot("12月24日", "weekday_1", { J: "J7", K: "K8", T: "T7", M: "M8", Y: "Y8" }),
+            route_slot("12月26日", "weekday_2", { J: { section_key: "JB", condition: "bad" } }),
+            route_slot("12月31日", "holiday_1", { T: "T8" }),
+          ] },
+        ],
+      },
+      {
+        month: 1,
+        label: "1月",
+        weeks: [
+          { week: 1, slots: [
+            route_slot("1月1日", "holiday_1", { J: "J8" }),
+            route_slot("1月2日", "weekday_1", { Y: "Y9" }),
+            free_slot("1月4日", "weekday_2"),
+          ] },
+          { week: 2, slots: [
+            free_slot("1月6日", "weekday_1"),
+            free_slot("1月9日", "weekday_2"),
+            free_slot("1月11日", "holiday_1"),
+          ] },
+          { week: 3, slots: [
+            free_slot("1月13日", "weekday_1"),
+            free_slot("1月16日", "weekday_2"),
+            free_slot("1月18日", "holiday_1"),
+          ] },
+          { week: 4, slots: [
+            route_slot("1月23日", "weekday_1", { J: "J9", K: "K9", M: "M9" }),
+            free_slot("1月25日", "holiday_1"),
+            route_slot("1月30日", "weekday_2", {
+              K: { section_key: "KB", condition: "bad" },
+              T: "T9",
+              Y: { section_key: "YB", condition: "bad" },
+            }),
+          ] },
+        ],
+      },
+      {
+        month: 2,
+        label: "2月",
+        weeks: [
+          { week: 1, slots: [
+            free_slot("2月3日", "weekday_1"),
+            route_slot("2月7日", "weekday_2", { T: { section_key: "TB", condition: "bad" } }),
+            free_slot("2月8日", "holiday_1"),
+          ] },
+          { week: 2, slots: [
+            free_slot("2月10日", "weekday_1"),
+            free_slot("2月12日", "weekday_2"),
+            route_slot("2月14日", "holiday_1", {
+              J: { section_key: "JV", condition: "not_bad" },
+              K: { section_key: "KV", condition: "not_bad" },
+              T: { section_key: "TV", condition: "not_bad" },
+              M: { section_key: "MV", condition: "not_bad" },
+              Y: { section_key: "YV", condition: "not_bad" },
+            }),
+          ] },
+          { week: 3, slots: [
+            free_slot("2月17日", "weekday_1"),
+            free_slot("2月20日", "weekday_2"),
+            free_slot("2月22日", "holiday_1"),
+          ] },
+          { week: 4, slots: [
+            free_slot("2月24日", "weekday_1"),
+            free_slot("2月27日", "weekday_2"),
+            route_slot("3月1日", "holiday_1", { M: { section_key: "MB", condition: "bad" } }),
+          ] },
+        ],
+      },
+    ];
+
+    const event_dates = {
+      "C01-1": "4月8日",
+      "C01-2": "4月11日",
+      C02: "4月18日",
+      C03: "4月25日",
+      C04: "5月3日",
+      C05: "5月16日",
+      C06: "6月3日",
+      C07: "6月13日",
+      C08: "6月14日",
+      C09: "6月20日",
+      C10: "6月27日",
+      C11: "7月1日",
+      C12: "7月8日",
+      C13: "7月18日",
+      C14: "8月8日",
+      C15: "8月17日",
+      C16: "8月31日",
+      R00: "9月2日",
+      N00: "9月3日",
+      J1: "9月5日", J2: "9月19日", J3: "10月10日", J4: "10月24日", J5: "10月25日", J6: "11月14日", J7: "12月24日", J8: "1月1日", J9: "1月23日", JB: "12月26日", JV: "2月14日",
+      K1: "9月5日", K2: "9月19日", K3: "9月26日", K4: "10月10日", K5: "10月24日", K6: "10月25日", K7: "11月16日", K8: "12月24日", K9: "1月23日", KB: "1月30日", KV: "2月14日",
+      T1: "9月5日", T2: "9月12日", T3: "10月10日", T4: "10月25日", T5: "10月31日", T6: "11月14日", T7: "12月24日", T8: "12月31日", T9: "1月30日", TB: "2月7日", TV: "2月14日",
+      M1: "9月5日", M2: "9月12日", M3: "10月3日", M4: "10月17日", M5: "10月20日", M6: "10月25日", M7: "11月21日", M8: "12月24日", M9: "1月23日", MB: "3月1日", MV: "2月14日",
+      Y1: "9月5日", Y2: "9月12日", Y3: "10月10日", Y4: "10月25日", Y5: "10月31日", Y6: "11月14日", Y7: "11月28日", Y8: "12月24日", Y9: "1月2日", YB: "1月30日", YV: "2月14日",
+      GRAND_EPILOGUE: "翌年4月8日",
+    };
+
+    return Object.freeze({
+      month_weeks: 4,
+      slots_per_week: 3,
+      slot_labels,
+      free_actions,
+      heroine_visits,
+      common_months,
+      route_months,
+      event_dates,
+      visit_common_affection_cap: 60,
+      low_energy_threshold: 20,
+      monthly_friendship: {
+        support_threshold: 75,
+        rumor_threshold: 30,
+        isolation_threshold: 15,
+        support_affection: 8,
+        rumor_affection: -5,
+        highest_heroine_extra: -5,
+      },
+      route_bad_rules: {
+        J: { flags: ["白い嘘"] },
+        K: { flags: ["借り物の成功"], route_stats: { 代行度: 3, 心理距離: 100 }, route_stat_mode: "any" },
+        T: { flags: ["家族を悪者にする"] },
+        M: { flags: ["強制エンディング"] },
+        Y: { flags: ["立派な自己犠牲"] },
+      },
+    });
+  }());
 
 
   const node_by_id = Object.create(null);
@@ -96988,15 +97745,17 @@
 
   return {
     schema: "shibaura_gakuen_scenario",
-    schema_version: 2,
+    schema_version: 3,
     format: "static_javascript",
     id: "scenario_full",
     title: "『芝浦学園　青い春の、その先の色―』完全シナリオ",
     origin_file: "documents/scenario_full.md",
     origin_snapshot_sha256: ORIGIN_SNAPSHOT_SHA256,
+    document_revision_sha256: DOCUMENT_REVISION_SHA256,
     source_sha256: CONTENT_SHA256,
     content_sha256: CONTENT_SHA256,
     source_line_count: SOURCE_LINE_COUNT,
+    document_line_count: DOCUMENT_LINE_COUNT,
     assets: ASSET_MANIFEST,
     referenced_assets: REFERENCED_ASSETS,
     nodes: NODES,
@@ -97007,6 +97766,7 @@
     statistics: STATISTICS,
     character_keys: CHARACTER_KEYS,
     directive_operations: DIRECTIVE_OPERATIONS,
+    weekly_system: WEEKLY_SYSTEM,
     get_node,
     get_section,
     get_sections,
