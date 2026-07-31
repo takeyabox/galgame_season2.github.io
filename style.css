@@ -388,7 +388,16 @@ select:focus-visible {
   object-position: bottom center;
   filter: drop-shadow(0 14px 12px rgba(3, 10, 19, 0.45));
   transform-origin: center bottom;
-  transition: opacity 170ms ease, transform 190ms ease;
+  transition: filter 180ms ease, opacity 170ms ease, transform 190ms ease;
+}
+
+.character-sprite.is-speaking {
+  filter: brightness(1.04) saturate(1.04) drop-shadow(0 14px 12px rgba(3, 10, 19, 0.45));
+}
+
+.character-sprite.is-listening {
+  opacity: 0.92;
+  filter: brightness(0.74) saturate(0.82) drop-shadow(0 14px 12px rgba(3, 10, 19, 0.45));
 }
 
 .character-sprite.is-entering {

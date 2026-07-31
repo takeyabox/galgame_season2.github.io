@@ -202,6 +202,7 @@
         center: null,
         right: null,
       },
+      current_speaker_character_id: null,
       stats: { ...INITIAL_STATS },
       affection: {
         珠梨: 0,
@@ -381,7 +382,27 @@
         clear_sprite(position);
       }
     });
+    update_character_speaking_state(game_state.current_speaker_character_id);
     update_hud();
+  }
+
+  function update_character_speaking_state(character_id) {
+    const active_character_id = character_id || null;
+    game_state.current_speaker_character_id = active_character_id;
+
+    Object.values(sprite_elements).forEach((element) => {
+      const sprite_character_id = element.dataset.character || null;
+      const is_visible = !element.classList.contains("is-hidden");
+      const has_active_speaker = Boolean(active_character_id && is_visible);
+      element.classList.toggle(
+        "is-speaking",
+        has_active_speaker && sprite_character_id === active_character_id
+      );
+      element.classList.toggle(
+        "is-listening",
+        has_active_speaker && sprite_character_id !== active_character_id
+      );
+    });
   }
 
   function set_background(file_name, immediate) {
@@ -429,6 +450,7 @@
     element.dataset.character = sprite.character_id || "";
     element.dataset.expression = sprite.expression || "";
     element.classList.remove("is-hidden");
+    update_character_speaking_state(game_state.current_speaker_character_id);
 
     if (!immediate && changed_character) {
       element.classList.add("is-entering");
@@ -449,6 +471,7 @@
     element.alt = "";
     delete element.dataset.character;
     delete element.dataset.expression;
+    element.classList.remove("is-speaking", "is-listening");
   }
 
   function get_calendar_months() {
@@ -603,27 +626,41 @@
       return { ...slot, kind: "free" };
     }
 
-    const normalized = typeof route_entry === "string"
-      ? { section_key: route_entry }
-      : route_entry;
     const bad_route = is_route_bad(route_key);
-    if (
-      (normalized.condition === "bad" && !bad_route)
-      || (normalized.condition === "not_bad" && bad_route)
-      || normalized.section_key === ROUTE_CONFIG[route_key]?.bad_section
-    ) {
+    const route_entries = Array.isArray(route_entry)
+      ? route_entry
+      : (Array.isArray(route_entry.events) ? route_entry.events : [route_entry]);
+    const normalized_entries = route_entries
+      .map((entry) => (
+        typeof entry === "string" ? { section_key: entry } : entry
+      ))
+      .filter((entry) => !(
+        (entry.condition === "bad" && !bad_route)
+        || (entry.condition === "not_bad" && bad_route)
+        || entry.section_key === ROUTE_CONFIG[route_key]?.bad_section
+      ));
+    if (normalized_entries.length === 0) {
       return { ...slot, kind: "free" };
     }
 
     const route = ROUTE_CONFIG[route_key];
-    const section = get_section_by_reference(normalized.section_key);
+    const resolved_events = normalized_entries.map((entry) => {
+      const section = get_section_by_reference(entry.section_key);
+      return {
+        ...slot,
+        date: entry.date || slot.date,
+        kind: "event",
+        section_key: entry.section_key,
+        title: section
+          ? section.title.replace(/^[A-Z]{1,3}[\dA-Z-]*[　\s]+/, "")
+          : entry.section_key,
+        heroines: route ? [route.heroine] : [],
+        tags: get_route_event_tags(entry.section_key),
+      };
+    });
     return {
-      ...slot,
-      kind: "event",
-      section_key: normalized.section_key,
-      title: section ? section.title.replace(/^[A-Z]{1,3}[\dA-Z-]*[　\s]+/, "") : normalized.section_key,
-      heroines: route ? [route.heroine] : [],
-      tags: get_route_event_tags(normalized.section_key),
+      ...resolved_events[0],
+      pending_route_events: resolved_events.slice(1),
     };
   }
 
@@ -714,6 +751,7 @@
       heroines: slot.heroines || [],
       exhausted: false,
       exhaustion_penalty_applied: false,
+      pending_route_events: slot.pending_route_events || [],
     };
     if (tags.includes("valentine_ending")) {
       game_state.chapter_title = slot.title;
@@ -798,6 +836,18 @@
       return;
     }
 
+    if (runtime.type === "event" && runtime.pending_route_events?.length > 0) {
+      const [next_event, ...remaining_events] = runtime.pending_route_events;
+      game_state.current_date = next_event.date;
+      game_state.current_slot_label = next_event.slot_label;
+      update_hud();
+      start_scheduled_event({
+        ...next_event,
+        pending_route_events: remaining_events,
+      });
+      return;
+    }
+
     if (runtime.section_key === "R00") {
       game_state.calendar_phase = "route";
       game_state.calendar_month_index = 0;
@@ -816,17 +866,23 @@
 
   function show_weekly_panel() {
     stop_automatic_modes();
+    update_character_speaking_state(null);
     game_state.awaiting_weekly_action = true;
     game_state.weekly_action_category = game_state.weekly_action_category || "すべて";
     elements.choice_panel.classList.add("is-hidden");
     elements.dialogue_box.classList.add("is-hidden");
     elements.weekly_panel.classList.remove("is-hidden");
     elements.weekly_back_button.classList.add("is-hidden");
-    elements.weekly_title.textContent = "この日の行動を選ぶ";
+    const is_route_week = game_state.calendar_phase === "route";
+    elements.weekly_title.textContent = is_route_week
+      ? "今週の行動を選ぶ"
+      : "この日の行動を選ぶ";
     elements.weekly_kicker.textContent = `${game_state.current_week_label}・${game_state.current_slot_label}`;
     elements.weekly_note.textContent = game_state.stats.体力 <= 20
       ? "体力が少ないため、部活動や遠出の上昇効果が半減します。会話でも集中を欠く場合があります。"
-      : "行動はこの枠を一つ使用します。体力と所持金を確認して選んでください。";
+      : (is_route_week
+        ? "個別ルート中の自由行動は週に一回です。体力と所持金を確認して選んでください。"
+        : "行動はこの枠を一つ使用します。体力と所持金を確認して選んでください。");
     render_action_categories();
     render_free_actions();
     update_hud();
@@ -1170,6 +1226,7 @@
 
   function show_system_dialogue(text, title, resume) {
     stop_automatic_modes();
+    update_character_speaking_state("natsumi");
     elements.weekly_panel.classList.add("is-hidden");
     elements.choice_panel.classList.add("is-hidden");
     elements.dialogue_box.classList.remove("is-hidden");
@@ -1569,6 +1626,7 @@
 
   function show_choice(choice_group) {
     stop_automatic_modes();
+    update_character_speaking_state(null);
     game_state.awaiting_choice_id = choice_group.id;
     selected_multi_options = new Set();
     const is_multi_choice = /二つまで|複数/.test(choice_group.prompt || "");
@@ -1869,6 +1927,7 @@
 
     const is_narration = node.channel === "narration";
     const display_speaker = is_narration ? "ナレーション" : node.speaker;
+    update_character_speaking_state(node.character_id);
     elements.speaker_name_jp.textContent = display_speaker;
     elements.speaker_name_en.textContent = find_speaker_romaji(display_speaker);
     elements.dialogue_box.classList.toggle("is-narration", is_narration);
@@ -1999,6 +2058,13 @@
       const node = scenario.nodes[index];
       if (!node) {
         break;
+      }
+      if (
+        node.condition
+        && evaluate_condition(node.condition) !== (node.condition_expected !== false)
+      ) {
+        index += 1;
+        continue;
       }
       game_state.current_index = index;
       game_state.current_node_id = node.id;

@@ -28,11 +28,11 @@
 }(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const CONTENT_SHA256 = "0bd06697059bc65a6a59962fe90d3b1441ddbd41b3897e4a30b01adfdc38987c";
+  const CONTENT_SHA256 = "13fd4faaab7cc07f29f33d2c368fba3deaad62d36376a4312bd6354f61c01c6e";
   const ORIGIN_SNAPSHOT_SHA256 = "a3c333a21eeb6c3cb7ce1de26f3187d75000f57df511666c473f9784fcfb6414";
-  const DOCUMENT_REVISION_SHA256 = "158ee24e705636264d0da896c6b1821f321d65d6307079ab3eec8fabf3626392";
-  const SOURCE_LINE_COUNT = 9353;
-  const DOCUMENT_LINE_COUNT = 9439;
+  const DOCUMENT_REVISION_SHA256 = "0ec3b5313ce732ac63dc989ebd19c1b660e25708895d246c44a65853793b12aa";
+  const SOURCE_LINE_COUNT = 9429;
+  const DOCUMENT_LINE_COUNT = 9515;
   const CHARACTER_KEYS = {
   "颯真": "natsumi",
   "珠梨": "juri",
@@ -97161,6 +97161,7 @@
       weekday_1: "平日行動1",
       weekday_2: "平日行動2",
       holiday_1: "休日行動1",
+      weekly_1: "週間行動",
     });
 
     function free_slot(date, slot_type) {
@@ -97689,23 +97690,16 @@
         label: "9月",
         weeks: [
           { week: 1, slots: [
-            route_slot("9月5日", "weekday_2", { J: "J1", K: "K1", T: "T1", M: "M1", Y: "Y1" }),
-            free_slot("9月7日", "holiday_1"),
+            route_slot("9月5日", "weekly_1", { J: "J1", K: "K1", T: "T1", M: "M1", Y: "Y1" }),
           ] },
           { week: 2, slots: [
-            free_slot("9月9日", "weekday_1"),
-            route_slot("9月12日", "weekday_2", { T: "T2", M: "M2", Y: "Y2" }),
-            free_slot("9月14日", "holiday_1"),
+            route_slot("9月12日", "weekly_1", { T: "T2", M: "M2", Y: "Y2" }),
           ] },
           { week: 3, slots: [
-            free_slot("9月16日", "weekday_1"),
-            route_slot("9月19日", "weekday_2", { J: "J2", K: "K2" }),
-            free_slot("9月21日", "holiday_1"),
+            route_slot("9月19日", "weekly_1", { J: "J2", K: "K2" }),
           ] },
           { week: 4, slots: [
-            free_slot("9月23日", "weekday_1"),
-            route_slot("9月26日", "weekday_2", { K: "K3" }),
-            free_slot("9月28日", "holiday_1"),
+            route_slot("9月26日", "weekly_1", { K: "K3" }),
           ] },
         ],
       },
@@ -97714,24 +97708,39 @@
         label: "10月",
         weeks: [
           { week: 1, slots: [
-            route_slot("10月3日", "weekday_1", { M: "M3" }),
-            free_slot("10月5日", "holiday_1"),
-            free_slot("10月7日", "weekday_2"),
+            route_slot("10月3日", "weekly_1", { M: "M3" }),
           ] },
           { week: 2, slots: [
-            route_slot("10月10日", "weekday_1", { J: "J3", K: "K4", T: "T3", Y: "Y3" }),
-            free_slot("10月12日", "holiday_1"),
-            free_slot("10月14日", "weekday_2"),
+            route_slot("10月10日", "weekly_1", { J: "J3", K: "K4", T: "T3", Y: "Y3" }),
           ] },
           { week: 3, slots: [
-            route_slot("10月17日", "weekday_1", { M: "M4" }),
-            free_slot("10月19日", "holiday_1"),
-            route_slot("10月20日", "weekday_2", { M: "M5" }),
+            route_slot("10月17日", "weekly_1", {
+              M: [
+                { section_key: "M4", date: "10月17日" },
+                { section_key: "M5", date: "10月20日" },
+              ],
+            }),
           ] },
           { week: 4, slots: [
-            route_slot("10月24日", "weekday_1", { J: "J4", K: "K5" }),
-            route_slot("10月25日", "holiday_1", { J: "J5", K: "K6", T: "T4", M: "M6", Y: "Y4" }),
-            route_slot("10月31日", "weekday_2", { T: "T5", Y: "Y5" }),
+            route_slot("10月24日", "weekly_1", {
+              J: [
+                { section_key: "J4", date: "10月24日" },
+                { section_key: "J5", date: "10月25日" },
+              ],
+              K: [
+                { section_key: "K5", date: "10月24日" },
+                { section_key: "K6", date: "10月25日" },
+              ],
+              T: [
+                { section_key: "T4", date: "10月25日" },
+                { section_key: "T5", date: "10月31日" },
+              ],
+              M: { section_key: "M6", date: "10月25日" },
+              Y: [
+                { section_key: "Y4", date: "10月25日" },
+                { section_key: "Y5", date: "10月31日" },
+              ],
+            }),
           ] },
         ],
       },
@@ -97740,24 +97749,21 @@
         label: "11月",
         weeks: [
           { week: 1, slots: [
-            free_slot("11月4日", "weekday_1"),
-            free_slot("11月7日", "weekday_2"),
-            free_slot("11月9日", "holiday_1"),
+            route_slot("11月7日", "weekly_1", {}),
           ] },
           { week: 2, slots: [
-            free_slot("11月11日", "weekday_1"),
-            route_slot("11月14日", "weekday_2", { J: "J6", T: "T6", Y: "Y6" }),
-            route_slot("11月16日", "holiday_1", { K: "K7" }),
+            route_slot("11月14日", "weekly_1", {
+              J: "J6",
+              K: { section_key: "K7", date: "11月16日" },
+              T: "T6",
+              Y: "Y6",
+            }),
           ] },
           { week: 3, slots: [
-            free_slot("11月18日", "weekday_1"),
-            route_slot("11月21日", "weekday_2", { M: "M7" }),
-            free_slot("11月23日", "holiday_1"),
+            route_slot("11月21日", "weekly_1", { M: "M7" }),
           ] },
           { week: 4, slots: [
-            free_slot("11月25日", "weekday_1"),
-            route_slot("11月28日", "weekday_2", { Y: "Y7" }),
-            free_slot("11月30日", "holiday_1"),
+            route_slot("11月28日", "weekly_1", { Y: "Y7" }),
           ] },
         ],
       },
@@ -97766,24 +97772,25 @@
         label: "12月",
         weeks: [
           { week: 1, slots: [
-            free_slot("12月2日", "weekday_1"),
-            free_slot("12月5日", "weekday_2"),
-            free_slot("12月7日", "holiday_1"),
+            route_slot("12月5日", "weekly_1", {}),
           ] },
           { week: 2, slots: [
-            free_slot("12月9日", "weekday_1"),
-            free_slot("12月12日", "weekday_2"),
-            free_slot("12月14日", "holiday_1"),
+            route_slot("12月12日", "weekly_1", {}),
           ] },
           { week: 3, slots: [
-            free_slot("12月16日", "weekday_1"),
-            free_slot("12月19日", "weekday_2"),
-            free_slot("12月21日", "holiday_1"),
+            route_slot("12月19日", "weekly_1", {}),
           ] },
           { week: 4, slots: [
-            route_slot("12月24日", "weekday_1", { J: "J7", K: "K8", T: "T7", M: "M8", Y: "Y8" }),
-            free_slot("12月26日", "weekday_2"),
-            route_slot("12月31日", "holiday_1", { T: "T8" }),
+            route_slot("12月24日", "weekly_1", {
+              J: "J7",
+              K: "K8",
+              T: [
+                { section_key: "T7", date: "12月24日" },
+                { section_key: "T8", date: "12月31日" },
+              ],
+              M: "M8",
+              Y: "Y8",
+            }),
           ] },
         ],
       },
@@ -97792,24 +97799,24 @@
         label: "1月",
         weeks: [
           { week: 1, slots: [
-            route_slot("1月1日", "holiday_1", { J: "J8" }),
-            route_slot("1月2日", "weekday_1", { Y: "Y9" }),
-            free_slot("1月4日", "weekday_2"),
+            route_slot("1月1日", "weekly_1", {
+              J: "J8",
+              Y: { section_key: "Y9", date: "1月2日" },
+            }),
           ] },
           { week: 2, slots: [
-            free_slot("1月6日", "weekday_1"),
-            free_slot("1月9日", "weekday_2"),
-            free_slot("1月11日", "holiday_1"),
+            route_slot("1月9日", "weekly_1", {}),
           ] },
           { week: 3, slots: [
-            free_slot("1月13日", "weekday_1"),
-            free_slot("1月16日", "weekday_2"),
-            free_slot("1月18日", "holiday_1"),
+            route_slot("1月16日", "weekly_1", {}),
           ] },
           { week: 4, slots: [
-            route_slot("1月23日", "weekday_1", { J: "J9", K: "K9", M: "M9" }),
-            free_slot("1月25日", "holiday_1"),
-            route_slot("1月30日", "weekday_2", { T: "T9" }),
+            route_slot("1月23日", "weekly_1", {
+              J: "J9",
+              K: "K9",
+              M: "M9",
+              T: { section_key: "T9", date: "1月30日" },
+            }),
           ] },
         ],
       },
@@ -97818,14 +97825,10 @@
         label: "2月",
         weeks: [
           { week: 1, slots: [
-            free_slot("2月3日", "weekday_1"),
-            free_slot("2月7日", "weekday_2"),
-            free_slot("2月8日", "holiday_1"),
+            route_slot("2月7日", "weekly_1", {}),
           ] },
           { week: 2, slots: [
-            free_slot("2月10日", "weekday_1"),
-            free_slot("2月12日", "weekday_2"),
-            route_slot("2月14日", "holiday_1", {
+            route_slot("2月14日", "weekly_1", {
               N: "N00",
               J: "JV",
               K: "KV",
@@ -97835,14 +97838,10 @@
             }),
           ] },
           { week: 3, slots: [
-            free_slot("2月17日", "weekday_1"),
-            free_slot("2月20日", "weekday_2"),
-            free_slot("2月22日", "holiday_1"),
+            route_slot("2月20日", "weekly_1", {}),
           ] },
           { week: 4, slots: [
-            free_slot("2月24日", "weekday_1"),
-            free_slot("2月27日", "weekday_2"),
-            free_slot("3月1日", "holiday_1"),
+            route_slot("2月27日", "weekly_1", {}),
           ] },
         ],
       },
@@ -97878,7 +97877,8 @@
 
     return Object.freeze({
       month_weeks: 4,
-      slots_per_week: 3,
+      common_slots_per_week: 3,
+      route_slots_per_week: 1,
       slot_labels,
       free_actions,
       heroine_visits,
@@ -97914,6 +97914,348 @@
       },
     });
   }());
+
+  function apply_c10_improvements() {
+    function dialogue_node(id, section_uid, section_key, speaker, character_id, text, options) {
+      const node_options = options || {};
+      return {
+        id,
+        source_line: null,
+        type: "dialogue",
+        section_uid,
+        section_key,
+        speaker,
+        character_id,
+        channel: node_options.narration ? "narration" : "dialogue",
+        text,
+        quote_style: node_options.narration ? "narration" : "speech",
+        condition: node_options.condition || null,
+        condition_expected: node_options.condition_expected,
+      };
+    }
+
+    function sprite_node(id, section_uid, section_key, operation, sprites, options) {
+      const node_options = options || {};
+      return {
+        id,
+        source_line: null,
+        type: "directive",
+        section_uid,
+        section_key,
+        operation,
+        condition: node_options.condition || null,
+        condition_expected: node_options.condition_expected,
+        directive: {
+          operation,
+          text: sprites.map((sprite) => (
+            `${sprite.position_label}=\`${sprite.file_name}\``
+          )).join(" / "),
+          sprites: sprites.map((sprite) => ({
+            ...sprite,
+            asset_path: `assets/characters/${sprite.file_name}`,
+          })),
+        },
+      };
+    }
+
+    function state_node(id, section_uid, section_key, text, effects, options) {
+      const node_options = options || {};
+      return {
+        id,
+        source_line: null,
+        type: "directive",
+        section_uid,
+        section_key,
+        operation: "state_change",
+        condition: node_options.condition || null,
+        condition_expected: node_options.condition_expected,
+        directive: {
+          operation: "state_change",
+          text,
+          effects,
+          route_jump: null,
+          ending: null,
+        },
+      };
+    }
+
+    const talk_condition = "話術100以上";
+    const c10_a_nodes = [
+      dialogue_node(
+        "c10_a_bet_narration",
+        "section_0059",
+        "C10-A",
+        "ナレーション（颯真）",
+        "natsumi",
+        "装置の調整が一段落したころ、美由紀先輩が部室の入り口から顔を出した",
+        { narration: true }
+      ),
+      sprite_node(
+        "c10_a_bet_sprites",
+        "section_0059",
+        "C10-A",
+        "sprites_set",
+        [
+          { position: "left", position_label: "左", file_name: "natsumi_nomal.png", character_id: "natsumi", expression: "nomal" },
+          { position: "center", position_label: "中央", file_name: "juri_smiling.png", character_id: "juri", expression: "smiling" },
+          { position: "right", position_label: "右", file_name: "miyuki_nomal.png", character_id: "miyuki", expression: "nomal" },
+        ]
+      ),
+      dialogue_node("c10_a_bet_01", "section_0059", "C10-A", "美由紀", "miyuki", "当たり。電子研を選ぶと思った"),
+      dialogue_node("c10_a_bet_02", "section_0059", "C10-A", "颯真", "natsumi", "景品の面白い話、今ここでですか？"),
+      dialogue_node("c10_a_bet_03", "section_0059", "C10-A", "美由紀", "miyuki", "三十秒で。長い前置きは禁止"),
+      dialogue_node("c10_a_bet_04", "section_0059", "C10-A", "颯真", "natsumi", "この前、サッカー部で『一番足が速いのは誰だ』って話になって、全員で廊下へ出たんです"),
+      dialogue_node("c10_a_bet_05", "section_0059", "C10-A", "美由紀", "miyuki", "今のところ普通"),
+      sprite_node(
+        "c10_a_bet_success_sprite",
+        "section_0059",
+        "C10-A",
+        "sprites_update",
+        [
+          { position: "right", position_label: "右", file_name: "miyuki_smiling.png", character_id: "miyuki", expression: "smiling" },
+        ],
+        { condition: talk_condition }
+      ),
+      dialogue_node(
+        "c10_a_bet_success_01",
+        "section_0059",
+        "C10-A",
+        "颯真",
+        "natsumi",
+        "笛が鳴った瞬間、顧問だけ反対へ全力疾走しました。校長先生が来たと思ったらしいです",
+        { condition: talk_condition }
+      ),
+      dialogue_node(
+        "c10_a_bet_success_02",
+        "section_0059",
+        "C10-A",
+        "美由紀",
+        "miyuki",
+        "……それ、速さじゃなくて危機察知。悔しいけど合格",
+        { condition: talk_condition }
+      ),
+      dialogue_node(
+        "c10_a_bet_success_03",
+        "section_0059",
+        "C10-A",
+        "颯真",
+        "natsumi",
+        "今、笑いました？",
+        { condition: talk_condition }
+      ),
+      dialogue_node(
+        "c10_a_bet_success_04",
+        "section_0059",
+        "C10-A",
+        "美由紀",
+        "miyuki",
+        "呼吸が乱れただけ",
+        { condition: talk_condition }
+      ),
+      state_node(
+        "c10_a_bet_success_state",
+        "section_0059",
+        "C10-A",
+        "美由紀好感度+10 / 話術+3 / フラグ「賭けの小話成功」",
+        [
+          { type: "number", target: "美由紀好感度", operation: "add", value: 10, text: "美由紀好感度+10" },
+          { type: "number", target: "話術", operation: "add", value: 3, text: "話術+3" },
+          { type: "flag", target: "賭けの小話成功", text: "フラグ「賭けの小話成功」" },
+        ],
+        { condition: talk_condition }
+      ),
+      sprite_node(
+        "c10_a_bet_failure_sprite",
+        "section_0059",
+        "C10-A",
+        "sprites_update",
+        [
+          { position: "left", position_label: "左", file_name: "natsumi_embarrassed.png", character_id: "natsumi", expression: "embarrassed" },
+        ],
+        { condition: talk_condition, condition_expected: false }
+      ),
+      dialogue_node(
+        "c10_a_bet_failure_01",
+        "section_0059",
+        "C10-A",
+        "颯真",
+        "natsumi",
+        "でも誰も笛を持ってなくて、走る前に話が終わりました",
+        { condition: talk_condition, condition_expected: false }
+      ),
+      dialogue_node(
+        "c10_a_bet_failure_02",
+        "section_0059",
+        "C10-A",
+        "美由紀",
+        "miyuki",
+        "オチが迷子",
+        { condition: talk_condition, condition_expected: false }
+      ),
+      dialogue_node(
+        "c10_a_bet_failure_03",
+        "section_0059",
+        "C10-A",
+        "颯真",
+        "natsumi",
+        "案内装置に倉庫へ送られたかも",
+        { condition: talk_condition, condition_expected: false }
+      ),
+      dialogue_node(
+        "c10_a_bet_failure_04",
+        "section_0059",
+        "C10-A",
+        "美由紀",
+        "miyuki",
+        "今の方が少しまし。次回へ持ち越し",
+        { condition: talk_condition, condition_expected: false }
+      ),
+      state_node(
+        "c10_a_bet_failure_state",
+        "section_0059",
+        "C10-A",
+        "美由紀好感度-3 / 体力-3 / フラグ「賭けの小話失敗」",
+        [
+          { type: "number", target: "美由紀好感度", operation: "subtract", value: 3, text: "美由紀好感度-3" },
+          { type: "number", target: "体力", operation: "subtract", value: 3, text: "体力-3" },
+          { type: "flag", target: "賭けの小話失敗", text: "フラグ「賭けの小話失敗」" },
+        ],
+        { condition: talk_condition, condition_expected: false }
+      ),
+    ];
+
+    const c10_b_nodes = [
+      dialogue_node(
+        "c10_b_bet_narration",
+        "section_0060",
+        "C10-B",
+        "ナレーション（颯真）",
+        "natsumi",
+        "演奏が終わると、校庭の端で美由紀先輩が携帯ゲーム機を閉じた",
+        { narration: true }
+      ),
+      sprite_node(
+        "c10_b_bet_sprites",
+        "section_0060",
+        "C10-B",
+        "sprites_set",
+        [
+          { position: "left", position_label: "左", file_name: "natsumi_smiling.png", character_id: "natsumi", expression: "smiling" },
+          { position: "center", position_label: "中央", file_name: "shokiko_smiling.png", character_id: "shokiko", expression: "smiling" },
+          { position: "right", position_label: "右", file_name: "miyuki_nomal.png", character_id: "miyuki", expression: "nomal" },
+        ]
+      ),
+      dialogue_node("c10_b_bet_01", "section_0060", "C10-B", "美由紀", "miyuki", "外れた。電子研へ行くと思った"),
+      dialogue_node("c10_b_bet_02", "section_0060", "C10-B", "颯真", "natsumi", "校庭まで確認しに来たんですね"),
+      dialogue_node("c10_b_bet_03", "section_0060", "C10-B", "美由紀", "miyuki", "負けを未確認にすると、セーブデータが壊れる。約束の古いゲーム"),
+      dialogue_node(
+        "c10_b_bet_owned_01",
+        "section_0060",
+        "C10-B",
+        "颯真",
+        "natsumi",
+        "商店街で当てたソフトなら、もう持ってます",
+        { condition: "「古いゲームソフト」所持" }
+      ),
+      sprite_node(
+        "c10_b_bet_owned_sprite",
+        "section_0060",
+        "C10-B",
+        "sprites_update",
+        [
+          { position: "right", position_label: "右", file_name: "miyuki_surprised.png", character_id: "miyuki", expression: "surprised" },
+        ],
+        { condition: "「古いゲームソフト」所持" }
+      ),
+      dialogue_node(
+        "c10_b_bet_owned_02",
+        "section_0060",
+        "C10-B",
+        "美由紀",
+        "miyuki",
+        "それなら交換。別のを二本",
+        { condition: "「古いゲームソフト」所持" }
+      ),
+      dialogue_node(
+        "c10_b_bet_owned_03",
+        "section_0060",
+        "C10-B",
+        "翔希子",
+        "shokiko",
+        "負けた方が景品を増やしてる！",
+        { condition: "「古いゲームソフト」所持" }
+      ),
+      state_node(
+        "c10_b_bet_owned_state",
+        "section_0060",
+        "C10-B",
+        "美由紀好感度+9",
+        [
+          { type: "number", target: "美由紀好感度", operation: "add", value: 9, text: "美由紀好感度+9" },
+        ],
+        { condition: "「古いゲームソフト」所持" }
+      ),
+      dialogue_node(
+        "c10_b_bet_new_01",
+        "section_0060",
+        "C10-B",
+        "颯真",
+        "natsumi",
+        "ありがたく受け取ります",
+        { condition: "「古いゲームソフト」所持", condition_expected: false }
+      ),
+      dialogue_node(
+        "c10_b_bet_new_02",
+        "section_0060",
+        "C10-B",
+        "美由紀",
+        "miyuki",
+        "遊んで感想を百文字。面白くなくても正直に",
+        { condition: "「古いゲームソフト」所持", condition_expected: false }
+      ),
+      dialogue_node(
+        "c10_b_bet_new_03",
+        "section_0060",
+        "C10-B",
+        "翔希子",
+        "shokiko",
+        "次はゲームの音で踊ろう！",
+        { condition: "「古いゲームソフト」所持", condition_expected: false }
+      ),
+      dialogue_node(
+        "c10_b_bet_new_04",
+        "section_0060",
+        "C10-B",
+        "颯真",
+        "natsumi",
+        "感想より先に予定が増えた",
+        { condition: "「古いゲームソフト」所持", condition_expected: false }
+      ),
+      state_node(
+        "c10_b_bet_new_state",
+        "section_0060",
+        "C10-B",
+        "美由紀好感度+5 / 所持品「古いゲームソフト」",
+        [
+          { type: "number", target: "美由紀好感度", operation: "add", value: 5, text: "美由紀好感度+5" },
+          { type: "inventory", targets: ["古いゲームソフト"], text: "所持品「古いゲームソフト」" },
+        ],
+        { condition: "「古いゲームソフト」所持", condition_expected: false }
+      ),
+    ];
+
+    const c10_a_end_index = NODES.findIndex((node) => node.id === "line_01369");
+    if (c10_a_end_index >= 0) {
+      NODES.splice(c10_a_end_index + 1, 0, ...c10_a_nodes);
+    }
+
+    const c10_b_end_index = NODES.findIndex((node) => node.id === "line_01399");
+    if (c10_b_end_index >= 0) {
+      NODES.splice(c10_b_end_index + 1, 0, ...c10_b_nodes);
+    }
+  }
+
+  apply_c10_improvements();
 
   function append_date_event_sections() {
     Object.entries(DATE_EVENT_SCRIPTS).forEach(function ([route_key, route_dates]) {
