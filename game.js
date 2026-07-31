@@ -246,7 +246,15 @@
         美由紀: 0,
         湘爾: 0,
       },
+      date_counts: {
+        amusement_park: 0,
+        three_dimensional_maze: 0,
+        shopping_street: 0,
+        movie_theater: 0,
+        game_arcade: 0,
+      },
       active_visit: null,
+      active_date: null,
       scheduled_runtime: null,
       system_dialogue: null,
       system_resume: null,
@@ -482,6 +490,75 @@
       : route_stat_results.every(Boolean);
   }
 
+  function get_valentine_bad_section(route_key) {
+    const route = ROUTE_CONFIG[route_key];
+    if (!route) {
+      return null;
+    }
+    const valentine_section = scenario.get_section(route.valentine_section);
+    if (!valentine_section) {
+      return null;
+    }
+    return valentine_section.child_uids
+      .map((section_uid) => scenario.get_section(section_uid))
+      .find((section) => section && /^条件不足/.test(section.title)) || null;
+  }
+
+  function get_valentine_resolution(route_key) {
+    if (route_key === "N") {
+      return {
+        section_reference: "N00",
+        heroine: null,
+        outcome: "bad",
+      };
+    }
+
+    const route = ROUTE_CONFIG[route_key];
+    if (!route) {
+      return null;
+    }
+    if (is_route_bad(route_key)) {
+      return {
+        section_reference: route.bad_section,
+        heroine: route.heroine,
+        outcome: "bad",
+      };
+    }
+    if (!route_requirements_met(route_key, true)) {
+      const bad_section = get_valentine_bad_section(route_key);
+      return {
+        section_reference: bad_section ? bad_section.uid : route.bad_section,
+        heroine: route.heroine,
+        outcome: "bad",
+      };
+    }
+    return {
+      section_reference: route.valentine_section,
+      heroine: route.heroine,
+      outcome: "happy",
+    };
+  }
+
+  function start_valentine_resolution() {
+    const resolution = get_valentine_resolution(game_state.active_route);
+    if (!resolution) {
+      return false;
+    }
+    game_state.current_date = "2月14日";
+    game_state.current_week_label = "2月 第2週";
+    game_state.current_slot_label = "休日行動1";
+    update_hud();
+    start_scheduled_event({
+      section_key: resolution.section_reference,
+      title: resolution.outcome === "happy"
+        ? `${resolution.heroine}バレンタイン・ハッピーエンド`
+        : `${resolution.heroine || "共通ルート"}バレンタイン・バッドエンド`,
+      heroines: resolution.heroine ? [resolution.heroine] : [],
+      tags: ["valentine_ending"],
+    });
+    return true;
+  }
+
   function get_route_event_tags(section_key) {
     const tags = [];
     if (/^[JKTMY][1-5]$/.test(section_key)) {
@@ -502,6 +579,25 @@
     }
 
     const route_key = game_state.active_route;
+    if (slot.date === "2月14日") {
+      const resolution = get_valentine_resolution(route_key);
+      if (!resolution) {
+        return { ...slot, kind: "free" };
+      }
+      const section = get_section_by_reference(resolution.section_reference);
+      return {
+        ...slot,
+        kind: "event",
+        section_key: resolution.section_reference,
+        title: resolution.outcome === "happy"
+          ? `${resolution.heroine}バレンタイン・ハッピーエンド`
+          : `${resolution.heroine || "共通ルート"}バレンタイン・バッドエンド`,
+        heroines: resolution.heroine ? [resolution.heroine] : [],
+        tags: ["valentine_ending"],
+        section_title: section ? section.title : null,
+      };
+    }
+
     const route_entry = slot.events_by_route[route_key];
     if (!route_entry) {
       return { ...slot, kind: "free" };
@@ -514,6 +610,7 @@
     if (
       (normalized.condition === "bad" && !bad_route)
       || (normalized.condition === "not_bad" && bad_route)
+      || normalized.section_key === ROUTE_CONFIG[route_key]?.bad_section
     ) {
       return { ...slot, kind: "free" };
     }
@@ -544,7 +641,7 @@
 
     const context = get_current_calendar_context();
     if (!context.month || !context.week || !context.slot) {
-      show_ending("物語の終端");
+      start_valentine_resolution();
       return;
     }
 
@@ -572,7 +669,7 @@
   function advance_calendar_position() {
     const context = get_current_calendar_context();
     if (!context.month || !context.week) {
-      show_ending("物語の終端");
+      start_valentine_resolution();
       return;
     }
 
@@ -618,6 +715,11 @@
       exhausted: false,
       exhaustion_penalty_applied: false,
     };
+    if (tags.includes("valentine_ending")) {
+      game_state.chapter_title = slot.title;
+      game_state.chapter_key = slot.section_key;
+      update_hud();
+    }
     game_state.awaiting_weekly_action = false;
     elements.weekly_panel.classList.add("is-hidden");
     elements.dialogue_box.classList.remove("is-hidden");
@@ -663,6 +765,23 @@
       return;
     }
 
+    if (runtime.type === "date") {
+      const active_date = game_state.active_date;
+      game_state.active_date = null;
+      if (active_date) {
+        apply_numeric_change(`${active_date.heroine}好感度`, active_date.affection_gain);
+        update_hud();
+        show_system_dialogue(
+          `${active_date.heroine}との${active_date.destination_name}デートを最後まで楽しんだ。二人の距離が、出かける前より少し近くなった。`,
+          `${active_date.destination_name}デート・好感度+${active_date.affection_gain}`,
+          { type: "calendar_advance" }
+        );
+        return;
+      }
+      advance_calendar_position();
+      return;
+    }
+
     if (runtime.type === "visit") {
       const active_visit = game_state.active_visit;
       game_state.active_visit = null;
@@ -680,20 +799,6 @@
     }
 
     if (runtime.section_key === "R00") {
-      if (game_state.active_route === "N") {
-        game_state.current_date = weekly_system.event_dates.N00;
-        game_state.current_week_label = "9月 第1週";
-        game_state.current_slot_label = "平日行動2";
-        update_hud();
-        start_scheduled_event({
-          section_key: "N00",
-          title: "ノーマルエンド",
-          heroines: [],
-          tags: [],
-        });
-        return;
-      }
-
       game_state.calendar_phase = "route";
       game_state.calendar_month_index = 0;
       game_state.calendar_week_index = 0;
@@ -752,25 +857,38 @@
     elements.weekly_action_grid.innerHTML = "";
 
     actions.forEach((action) => {
+      const is_date_action = (
+        action.id === "heroine_visit"
+        && game_state.active_route
+        && ROUTE_CONFIG[game_state.active_route]
+      );
       const can_afford = !action.price || game_state.stats.所持金 >= action.price;
       const reduced = (
         game_state.stats.体力 <= weekly_system.low_energy_threshold
         && action.tags.some((tag) => tag === "club" || tag === "outing")
       );
+      const action_name = is_date_action ? "デート" : action.name;
+      const effect_label = is_date_action
+        ? "行き先の対応パラメータで好感度上昇"
+        : action.effect_label;
       const button = document.createElement("button");
       button.type = "button";
       button.className = "weekly-action";
       button.disabled = !can_afford;
       button.innerHTML = `
         <span class="weekly-action-category">${escape_html(action.category)}</span>
-        <strong class="weekly-action-name">${escape_html(action.name)}</strong>
-        <span class="weekly-action-effect">${escape_html(action.effect_label)}</span>
+        <strong class="weekly-action-name">${escape_html(action_name)}</strong>
+        <span class="weekly-action-effect">${escape_html(effect_label)}</span>
         ${reduced ? "<span class=\"weekly-action-warning\">体力不足：上昇効果半減</span>" : ""}
         ${!can_afford ? "<span class=\"weekly-action-warning\">所持金不足</span>" : ""}
       `;
       button.addEventListener("click", () => {
         if (action.id === "heroine_visit") {
-          show_heroine_visit_panel();
+          if (is_date_action) {
+            show_date_destination_panel();
+          } else {
+            show_heroine_visit_panel();
+          }
         } else {
           perform_free_action(action, false);
         }
@@ -814,6 +932,108 @@
         button.addEventListener("click", () => perform_heroine_visit(route_key));
         elements.weekly_action_grid.appendChild(button);
       });
+  }
+
+  function get_date_affection_gain(parameter_total) {
+    const tier = weekly_system.date_affection_tiers.find((entry) => (
+      parameter_total >= entry.minimum_total
+    ));
+    return tier ? tier.affection : 0;
+  }
+
+  function show_date_destination_panel() {
+    const route_key = game_state.active_route;
+    const route = ROUTE_CONFIG[route_key];
+    const route_dates = weekly_system.date_events[route_key];
+    if (!route || !route_dates) {
+      show_heroine_visit_panel();
+      return;
+    }
+
+    elements.weekly_title.textContent = `${route.heroine}とのデート先を選ぶ`;
+    elements.weekly_note.textContent = "行き先ごとに重要となるパラメータが異なります。同じ行き先へ行けるのは二回までです。";
+    elements.weekly_category_tabs.innerHTML = "";
+    elements.weekly_action_grid.innerHTML = "";
+    elements.weekly_back_button.classList.remove("is-hidden");
+
+    Object.entries(weekly_system.date_destinations).forEach(([destination_id, destination]) => {
+      const visit_count = game_state.date_counts[destination_id] || 0;
+      const limit_reached = visit_count >= weekly_system.date_visit_limit;
+      const parameter_label = destination.parameters.join("・");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "weekly-action weekly-visit";
+      button.disabled = limit_reached;
+      button.innerHTML = `
+        <span class="weekly-action-category">${escape_html(destination.name)}・${visit_count}/2回</span>
+        <strong class="weekly-action-name">${escape_html(destination.name)}へ誘う</strong>
+        <span class="weekly-action-effect">重要パラメータ：${escape_html(parameter_label)}</span>
+        ${limit_reached ? "<span class=\"weekly-action-warning\">この行き先のイベントは完了済み</span>" : ""}
+      `;
+      button.addEventListener("click", () => perform_date(destination_id));
+      elements.weekly_action_grid.appendChild(button);
+    });
+  }
+
+  function perform_date(destination_id) {
+    const route_key = game_state.active_route;
+    const route = ROUTE_CONFIG[route_key];
+    const route_dates = weekly_system.date_events[route_key];
+    const destination = weekly_system.date_destinations[destination_id];
+    const action = weekly_system.free_actions.find((item) => item.id === "heroine_visit");
+    if (!route || !route_dates || !destination || !action) {
+      return;
+    }
+
+    const visit_count = game_state.date_counts[destination_id] || 0;
+    if (visit_count >= weekly_system.date_visit_limit) {
+      show_toast("同じ行き先へ行けるのは二回までです");
+      return;
+    }
+
+    const parameter_total = destination.parameters.reduce((total, parameter) => (
+      total + (game_state.stats[parameter] || 0)
+    ), 0);
+    const action_count = game_state.action_counts[action.id] || 0;
+    game_state.action_counts[action.id] = action_count + 1;
+    game_state.awaiting_weekly_action = false;
+
+    if (parameter_total <= weekly_system.date_refusal_threshold) {
+      apply_numeric_change(`${route.heroine}好感度`, -5);
+      update_hud();
+      show_toast(`${route.heroine}好感度-5`, 2200);
+      show_system_dialogue(
+        route_dates.refusal,
+        `${destination.name}デート・誘い失敗`,
+        { type: "calendar_advance" }
+      );
+      return;
+    }
+
+    const event = route_dates.destinations[destination_id][visit_count];
+    if (!event || !event.section_key) {
+      show_toast("デートイベントが見つかりません");
+      advance_calendar_position();
+      return;
+    }
+
+    const affection_gain = get_date_affection_gain(parameter_total);
+    game_state.date_counts[destination_id] = visit_count + 1;
+    game_state.active_date = {
+      route_key,
+      heroine: route.heroine,
+      destination_id,
+      destination_name: destination.name,
+      visit_number: visit_count + 1,
+      affection_gain,
+      parameter_total,
+    };
+    show_toast(`${destination.name}${visit_count + 1}回目・成功時好感度+${affection_gain}`, 2400);
+    show_system_dialogue(
+      `${route.heroine}を${destination.name}へ誘った。約束の時間に二人で待ち合わせ、いつもの自由行動とは違う一日が始まった。`,
+      `${route.heroine}と${destination.name}へ`,
+      { type: "date_start", section_reference: event.section_key }
+    );
   }
 
   function get_sprite_data(file_name) {
@@ -925,6 +1145,25 @@
       end_index: section.end_index,
       tags: ["visit"],
       heroines: game_state.active_visit ? [game_state.active_visit.heroine] : [],
+    };
+    process_from(section.start_index);
+  }
+
+  function start_date_section(section_reference) {
+    const section = get_section_by_reference(section_reference);
+    if (!section) {
+      game_state.active_date = null;
+      show_toast("デートイベントが見つかりません");
+      advance_calendar_position();
+      return;
+    }
+
+    game_state.scheduled_runtime = {
+      type: "date",
+      section_key: section.key || section.title,
+      end_index: section.end_index,
+      tags: ["date", "outing"],
+      heroines: game_state.active_date ? [game_state.active_date.heroine] : [],
     };
     process_from(section.start_index);
   }
@@ -1525,9 +1764,9 @@
 
     if (eligible_routes.length === 0) {
       game_state.active_route = "N";
-      const normal_section = scenario.get_section("N00");
-      show_toast("共通ルートからノーマルエンドへ進みます", 2200);
-      return normal_section ? normal_section.start_index : null;
+      const route_section = scenario.get_section("R00");
+      show_toast("個別ルート条件不足。バレンタインまで季節が進みます", 2400);
+      return route_section ? route_section.end_index : null;
     }
 
     const route_key = eligible_routes[0];
@@ -1553,21 +1792,6 @@
       const route_index = select_common_route();
       if (route_index !== null) {
         return route_index;
-      }
-    }
-
-    if (
-      game_state.active_route
-      && ROUTE_CONFIG[game_state.active_route]
-      && key === ROUTE_CONFIG[game_state.active_route].bad_section
-      && route_requirements_met(game_state.active_route, true)
-    ) {
-      const valentine_section = scenario.get_section(
-        ROUTE_CONFIG[game_state.active_route].valentine_section
-      );
-      if (valentine_section) {
-        show_toast("想いが、バレンタインへつながりました", 2000);
-        return valentine_section.start_index;
       }
     }
 
@@ -1825,9 +2049,11 @@
             continue;
           }
           if (node.directive.ending || /エンド.*回収|タイトルへ/.test(node.directive.text || "")) {
-            is_processing = false;
-            show_ending(node.directive.ending || node.directive.text);
-            return;
+            const ending_started = show_ending(node.directive.ending || node.directive.text);
+            if (ending_started) {
+              is_processing = false;
+              return;
+            }
           }
         } else if (node.operation === "condition") {
           game_state.last_condition = evaluate_condition(
@@ -1848,7 +2074,7 @@
     }
 
     is_processing = false;
-    show_ending("物語の終端");
+    start_valentine_resolution();
   }
 
   function advance_story() {
@@ -1875,6 +2101,8 @@
       play_ui_sound(520);
       if (resume && resume.type === "visit_start") {
         start_visit_section(resume.section_reference);
+      } else if (resume && resume.type === "date_start") {
+        start_date_section(resume.section_reference);
       } else if (resume && resume.type === "scheduled_finish") {
         finish_scheduled_content();
       } else if (resume && resume.type === "calendar_continue") {
@@ -1890,26 +2118,26 @@
   }
 
   function show_ending(payload) {
+    const ending_data = payload && typeof payload === "object" ? payload : null;
+    const ending_text = ending_data ? ending_data.text : String(payload || "");
+    const ending_type = ending_data?.type || null;
+    if (
+      game_state.current_date !== "2月14日"
+      || !["happy", "bad"].includes(ending_type)
+    ) {
+      return false;
+    }
+
     stop_automatic_modes();
     stop_typewriter();
     game_state.completed = true;
-    const ending_data = payload && typeof payload === "object" ? payload : null;
-    const ending_text = ending_data ? ending_data.text : String(payload || "");
     const quoted_title = ending_text.match(/エンド「([^」]+)」/);
     let title = ending_data?.title || (quoted_title ? quoted_title[1] : game_state.chapter_title);
-    const ending_type = ending_data?.type || null;
 
-    if (ending_type === "true" || /真ハッピー/.test(ending_text)) {
-      title = `TRUE END　${title}`;
-    } else if (ending_type === "bad" || /バッドエンド/.test(ending_text)) {
+    if (ending_type === "bad") {
       title = `BAD END　${title}`;
-    } else if (
-      ending_type === "happy"
-      || /通常ハッピー|ハッピーエンド/.test(ending_text)
-    ) {
+    } else {
       title = `HAPPY END　${title}`;
-    } else if (ending_type === "normal" || /ノーマルエンド/.test(ending_text)) {
-      title = `NORMAL END　${title}`;
     }
 
     game_state.ending_title = title;
@@ -1918,6 +2146,7 @@
     set_screen("ending");
     quick_save(AUTO_SAVE_KEY, false);
     play_ui_sound(760);
+    return true;
   }
 
   function serialize_state() {
@@ -1984,6 +2213,10 @@
       visit_affection: {
         ...create_new_state().visit_affection,
         ...(save_data.state.visit_affection || {}),
+      },
+      date_counts: {
+        ...create_new_state().date_counts,
+        ...(save_data.state.date_counts || {}),
       },
       monthly_judgment: {
         month: null,
@@ -2090,6 +2323,16 @@
         <span class="affection-value">${count}回／${game_state.visit_affection[heroine] || 0}</span>
       </div>
     `).join("");
+    const date_rows = Object.entries(weekly_system.date_destinations).map(([destination_id, destination]) => {
+      const count = game_state.date_counts[destination_id] || 0;
+      return `
+        <div class="affection-row">
+          <span class="affection-name">${escape_html(destination.name)}</span>
+          <span class="affection-track"><span class="affection-fill" style="width:${count * 50}%"></span></span>
+          <span class="affection-value">${count}/2回</span>
+        </div>
+      `;
+    }).join("");
 
     open_modal("PLAYER STATUS", "颯真の現在地", `
       <section class="modal-section schedule-summary">
@@ -2110,6 +2353,12 @@
         <h3 class="modal-section-title">通常訪問（回数／共通ルート獲得好感度）</h3>
         <div class="affection-list">${visit_rows}</div>
       </section>
+      ${game_state.active_route && ROUTE_CONFIG[game_state.active_route] ? `
+        <section class="modal-section" style="margin-top:1rem">
+          <h3 class="modal-section-title">デート回数（各行き先2回まで）</h3>
+          <div class="affection-list">${date_rows}</div>
+        </section>
+      ` : ""}
       <section class="modal-section" style="margin-top:1rem">
         <h3 class="modal-section-title">思い出・所持品</h3>
         <div class="inventory-chips">${inventory_html}</div>

@@ -28,11 +28,11 @@
 }(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
 
-  const CONTENT_SHA256 = "856801acedadcc8f0e790fd83bd50ff4c2ebe1c4d25e0c16c351c56a6d69ae1b";
+  const CONTENT_SHA256 = "0bd06697059bc65a6a59962fe90d3b1441ddbd41b3897e4a30b01adfdc38987c";
   const ORIGIN_SNAPSHOT_SHA256 = "a3c333a21eeb6c3cb7ce1de26f3187d75000f57df511666c473f9784fcfb6414";
-  const DOCUMENT_REVISION_SHA256 = "d0d5ad0833402ca4666f2b38d9718eec8a70052f18ebfc8d865f699afe9706c9";
-  const SOURCE_LINE_COUNT = 9238;
-  const DOCUMENT_LINE_COUNT = 9324;
+  const DOCUMENT_REVISION_SHA256 = "158ee24e705636264d0da896c6b1821f321d65d6307079ab3eec8fabf3626392";
+  const SOURCE_LINE_COUNT = 9353;
+  const DOCUMENT_LINE_COUNT = 9439;
   const CHARACTER_KEYS = {
   "颯真": "natsumi",
   "珠梨": "juri",
@@ -4139,7 +4139,7 @@
     "speaker": "奏花",
     "character_id": "souka",
     "channel": "dialogue",
-    "text": "入力した文章を、通信で表示する装置です。いま、文字を送るための……先端が平らな……",
+    "text": "入力した文章を、通信で表示する装置です。いま、ネジを回すための……先端が平らな……",
     "quote_style": "speech"
   },
   {
@@ -4277,45 +4277,6 @@
     "character_id": "souka",
     "channel": "dialogue",
     "text": "先輩が急かさず、必要な物だけ出してくれたので",
-    "quote_style": "speech"
-  },
-  {
-    "id": "line_00303",
-    "index": 159,
-    "source_line": 303,
-    "type": "dialogue",
-    "section_uid": "section_0015",
-    "section_key": "C01-2C",
-    "speaker": "颯真",
-    "character_id": "natsumi",
-    "channel": "dialogue",
-    "text": "夏海颯真。サッカー部。ゼロ名表示の当事者",
-    "quote_style": "speech"
-  },
-  {
-    "id": "line_00305",
-    "index": 160,
-    "source_line": 305,
-    "type": "dialogue",
-    "section_uid": "section_0015",
-    "section_key": "C01-2C",
-    "speaker": "奏花",
-    "character_id": "souka",
-    "channel": "dialogue",
-    "text": "竹重奏花です。電子技術研究部。ゼロを出した当事者です",
-    "quote_style": "speech"
-  },
-  {
-    "id": "line_00307",
-    "index": 161,
-    "source_line": 307,
-    "type": "dialogue",
-    "section_uid": "section_0015",
-    "section_key": "C01-2C",
-    "speaker": "珠梨",
-    "character_id": "juri",
-    "channel": "dialogue",
-    "text": "当事者同士、仲直り成立ね",
     "quote_style": "speech"
   },
   {
@@ -4920,19 +4881,6 @@
     "quote_style": "speech"
   },
   {
-    "id": "line_00377",
-    "index": 196,
-    "source_line": 377,
-    "type": "dialogue",
-    "section_uid": "section_0018",
-    "section_key": "C02-A",
-    "speaker": "颯真",
-    "character_id": "natsumi",
-    "channel": "dialogue",
-    "text": "こっちは一分で勝ち逃げします！",
-    "quote_style": "speech"
-  },
-  {
     "id": "line_00379",
     "index": 197,
     "source_line": 379,
@@ -4968,7 +4916,7 @@
     "speaker": "颯真",
     "character_id": "natsumi",
     "channel": "dialogue",
-    "text": "台本にロボット乱入って書いてあったら、先に休む",
+    "text": "台本にロボット乱入って書いてあったら、先に休むわ",
     "quote_style": "speech"
   },
   {
@@ -5498,7 +5446,7 @@
     "speaker": "湘爾",
     "character_id": "shoji",
     "channel": "dialogue",
-    "text": "予定表は直せますが、けがは消せませんから。正しい選択だったと思います",
+    "text": "予定表は直せますが、けがは直せませんから。正しい選択だったと思います",
     "quote_style": "speech"
   },
   {
@@ -5978,7 +5926,7 @@
     "speaker": "ナレーション（颯真）",
     "character_id": "natsumi",
     "channel": "narration",
-    "text": "学校の共有端末で、自動実行を切ってからファイル一覧だけを開いた。表示された名前は『STAR_NAV_旧型』。本文は開かず、端末から外した",
+    "text": "学校の共有端末で、ファイル一覧だけを開いた。表示された名前は『STAR_NAV_旧型』。本文は開かず、端末から外した",
     "quote_style": "speech"
   },
   {
@@ -7115,7 +7063,7 @@
     "speaker": "美由紀",
     "character_id": "miyuki",
     "channel": "dialogue",
-    "text": "高杉先輩。あと、うるさい",
+    "text": "高杉先輩な。あとお前うるさい",
     "quote_style": "speech"
   },
   {
@@ -7638,7 +7586,7 @@
     "speaker": "奏花",
     "character_id": "souka",
     "channel": "dialogue",
-    "text": "この国語の『筆者の心情』は、筆者に盗聴器を仕込めば分かります",
+    "text": "この国語の『筆者の心情』は、筆者本人へ盗聴器をつければ分かります",
     "quote_style": "speech"
   },
   {
@@ -7664,7 +7612,7 @@
     "speaker": "奏花",
     "character_id": "souka",
     "channel": "dialogue",
-    "text": "欠席です",
+    "text": "国語の先生を餌で釣って聞き出しましょう",
     "quote_style": "speech"
   },
   {
@@ -7677,7 +7625,7 @@
     "speaker": "翔希子",
     "character_id": "shokiko",
     "channel": "dialogue",
-    "text": "筆者、試験に来ないの!?",
+    "text": "はい先生！　餌は二郎でもいいですか！？",
     "quote_style": "speech"
   },
   {
@@ -7747,7 +7695,7 @@
     "speaker": "美由紀",
     "character_id": "miyuki",
     "channel": "dialogue",
-    "text": "してない。ここが充電できるだけ",
+    "text": "してない。ここで充電できるだけ",
     "quote_style": "speech"
   },
   {
@@ -8174,7 +8122,7 @@
     "speaker": "翔希子",
     "character_id": "shokiko",
     "channel": "dialogue",
-    "text": "蹴る！　飛ぶ！　先生の頭上を越える！",
+    "text": "蹴る！　飛ぶ！　窓ガラスを割る！",
     "quote_style": "speech"
   },
   {
@@ -8275,7 +8223,7 @@
     "speaker": "奏花",
     "character_id": "souka",
     "channel": "dialogue",
-    "text": "私より伝わっています。サッカーは国語より高性能です",
+    "text": "私より伝わっています。サッカーは国語より正確です",
     "quote_style": "speech"
   },
   {
@@ -8420,7 +8368,7 @@
     "speaker": "颯真",
     "character_id": "natsumi",
     "channel": "dialogue",
-    "text": "この数学の問題と似てる。片方を増やすと、もう片方が減る",
+    "text": "数学の問題に似てる。片方を増やすと、もう片方が減る",
     "quote_style": "speech"
   },
   {
@@ -8716,7 +8664,7 @@
     "speaker": "奏花",
     "character_id": "souka",
     "channel": "dialogue",
-    "text": "傘を忘れました。朝の降水確率は75パーセントだったのに",
+    "text": "今日はかばんを忘れたので傘もないです",
     "quote_style": "speech"
   },
   {
@@ -8794,7 +8742,7 @@
     "speaker": "美由紀",
     "character_id": "miyuki",
     "channel": "dialogue",
-    "text": "全員敗者",
+    "text": "全員敗者じゃん",
     "quote_style": "speech"
   },
   {
@@ -9329,7 +9277,7 @@
     "speaker": "美由紀",
     "character_id": "miyuki",
     "channel": "dialogue",
-    "text": "膝と相談したい？",
+    "text": "私の拳と相談したい？",
     "quote_style": "speech"
   },
   {
@@ -10923,7 +10871,7 @@
     "speaker": "ナレーション（颯真）",
     "character_id": "natsumi",
     "channel": "narration",
-    "text": "午前の競技は順調だった。順調すぎる日は、午後にまとめて予定外が来るらしい",
+    "text": "午前の競技は順調だった。こういうときは、午後にまとめて予定外が来るらしい",
     "quote_style": "speech"
   },
   {
@@ -15959,7 +15907,7 @@
     "speaker": "奏花",
     "character_id": "souka",
     "channel": "dialogue",
-    "text": "教室です。次に部室へ行き、図書室へ寄り、予定表をなくした予定を追加しようとして、ないことに気づきました",
+    "text": "教室です。次に部室へ行き、図書室へ寄り、予定表を探す予定を追加しようとして、ないことに気づきました",
     "quote_style": "speech"
   },
   {
@@ -15972,7 +15920,7 @@
     "speaker": "颯真",
     "character_id": "natsumi",
     "channel": "dialogue",
-    "text": "なくした予定は追加しなくていい",
+    "text": "探す予定は追加しなくていい",
     "quote_style": "speech"
   },
   {
@@ -17599,7 +17547,7 @@
     "speaker": "子ども",
     "character_id": null,
     "channel": "dialogue",
-    "text": "動かない！",
+    "text": "どうしよう、動かない！",
     "quote_style": "speech"
   },
   {
@@ -24376,7 +24324,7 @@
     "speaker": "奏花",
     "character_id": "souka",
     "channel": "dialogue",
-    "text": "試作機のログから、電圧低下の時刻も分かりました",
+    "text": "監視カメラのログを見たら、窓ガラス割ってる人を見ちゃいました",
     "quote_style": "speech"
   },
   {
@@ -24428,7 +24376,7 @@
     "speaker": "翔希子",
     "character_id": "shokiko",
     "channel": "dialogue",
-    "text": "私は脱出しました！　または起床しました！",
+    "text": "でもストーリーは物語だよね？",
     "quote_style": "speech"
   },
   {
@@ -24441,7 +24389,7 @@
     "speaker": "美由紀",
     "character_id": "miyuki",
     "channel": "dialogue",
-    "text": "そこだけ技術的成果がない",
+    "text": "謎の迷言でごまかすな",
     "quote_style": "speech"
   },
   {
@@ -24543,7 +24491,7 @@
     "section_uid": "section_0103",
     "section_key": null,
     "level": 1,
-    "title": "II. ルート判定とノーマルエンド"
+    "title": "II. ルート判定とバレンタイン・バッドエンド"
   },
   {
     "id": "line_02581",
@@ -25479,7 +25427,7 @@
     "section_uid": "section_0111",
     "section_key": "N00",
     "level": 2,
-    "title": "N00　ノーマルエンド「頼れるサッカー部員」"
+    "title": "N00　バレンタイン・バッドエンド「頼れるサッカー部員」"
   },
   {
     "id": "line_02697",
@@ -26217,11 +26165,11 @@
     "operation": "state_change",
     "directive": {
       "operation": "state_change",
-      "text": "ノーマルエンド回収 / タイトルへ",
+    "text": "バレンタイン・バッドエンド「頼れるサッカー部員」回収 / タイトルへ",
       "effects": [
         {
           "type": "instruction",
-          "text": "ノーマルエンド回収"
+        "text": "バレンタイン・バッドエンド「頼れるサッカー部員」回収"
         },
         {
           "type": "instruction",
@@ -26230,9 +26178,9 @@
       ],
       "route_jump": null,
       "ending": {
-        "type": "normal",
-        "title": null,
-        "text": "ノーマルエンド回収 / タイトルへ"
+      "type": "bad",
+      "title": "頼れるサッカー部員",
+      "text": "バレンタイン・バッドエンド「頼れるサッカー部員」回収 / タイトルへ"
       }
     }
   },
@@ -32579,13 +32527,13 @@
     "option_id": "choice_026_option_02",
     "option_key": "B",
     "text": "選択肢と結果を説明し、本人に決めてもらう",
-    "condition_text": "話術330以上",
+    "condition_text": "話術280以上",
     "requirements": [
       {
         "type": "stat",
         "target": "話術",
         "comparator": "gte",
-        "value": 330
+        "value": 280
       }
     ],
     "target_section_key": "J9-B",
@@ -33139,7 +33087,7 @@
     "section_uid": "section_0158",
     "section_key": "JB",
     "level": 2,
-    "title": "JB　珠梨バッドエンド「純白の距離」"
+    "title": "JB　珠梨バレンタイン・バッドエンド「純白の距離」"
   },
   {
     "id": "line_03635",
@@ -33460,11 +33408,11 @@
     "operation": "state_change",
     "directive": {
       "operation": "state_change",
-      "text": "珠梨バッドエンド回収 / タイトルへ",
+    "text": "珠梨バレンタイン・バッドエンド回収 / タイトルへ",
       "effects": [
         {
           "type": "instruction",
-          "text": "珠梨バッドエンド回収"
+        "text": "珠梨バレンタイン・バッドエンド回収"
         },
         {
           "type": "instruction",
@@ -33475,7 +33423,7 @@
       "ending": {
         "type": "bad",
         "title": null,
-        "text": "珠梨バッドエンド回収 / タイトルへ"
+      "text": "珠梨バレンタイン・バッドエンド回収 / タイトルへ"
       }
     }
   },
@@ -34123,7 +34071,7 @@
     "section_uid": "section_0164",
     "section_key": "JV",
     "level": 3,
-    "title": "条件不足・失恋エンド"
+    "title": "条件不足・バッドエンド"
   },
   {
     "id": "line_03760",
@@ -34282,11 +34230,11 @@
     "operation": "state_change",
     "directive": {
       "operation": "state_change",
-      "text": "珠梨失恋エンド回収 / タイトルへ",
+    "text": "珠梨バレンタイン・バッドエンド回収 / タイトルへ",
       "effects": [
         {
           "type": "instruction",
-          "text": "珠梨失恋エンド回収"
+        "text": "珠梨バレンタイン・バッドエンド回収"
         },
         {
           "type": "instruction",
@@ -34295,9 +34243,9 @@
       ],
       "route_jump": null,
       "ending": {
-        "type": "ending",
+      "type": "bad",
         "title": null,
-        "text": "珠梨失恋エンド回収 / タイトルへ"
+      "text": "珠梨バレンタイン・バッドエンド回収 / タイトルへ"
       }
     }
   },
@@ -35617,7 +35565,7 @@
     "choice_group_id": "choice_029",
     "option_id": "choice_029_option_01",
     "option_key": "A",
-    "text": "機械だけ撮り、二人は写らない",
+    "text": "機械を中心に撮影し、二人は裏方に回る",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "K2-A",
@@ -35675,7 +35623,7 @@
     "choice_group_id": "choice_029",
     "option_id": "choice_029_option_04",
     "option_key": "D",
-    "text": "奏花だけをモデルにし、自分は撮影する",
+    "text": "奏花をモデルにし、自分は撮影役に回る",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "K2-D",
@@ -37822,7 +37770,7 @@
     "choice_group_id": "choice_031",
     "option_id": "choice_031_option_01",
     "option_key": "A",
-    "text": "映像を削除し、忘れる",
+    "text": "映像を削除して、次の観測へ切り替える",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "K4-A",
@@ -39937,7 +39885,7 @@
     "choice_group_id": "choice_033",
     "option_id": "choice_033_option_01",
     "option_key": "A",
-    "text": "端末を奪い、自分で案内を続ける",
+    "text": "端末を引き取り、自分が案内を続ける",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "K6-A",
@@ -39954,7 +39902,7 @@
     "choice_group_id": "choice_033",
     "option_id": "choice_033_option_02",
     "option_key": "B",
-    "text": "企画を中止し、故障を隠す",
+    "text": "企画をいったん止め、故障の説明は後に回す",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "K6-B",
@@ -45080,7 +45028,7 @@
     "choice_group_id": "choice_039",
     "option_id": "choice_039_option_02",
     "option_key": "B",
-    "text": "自分の名前だけ消す",
+    "text": "共同制作者から自分の名前を外す",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "K9-B",
@@ -45794,7 +45742,7 @@
     "section_uid": "section_0253",
     "section_key": "KB",
     "level": 2,
-    "title": "KB　奏花バッドエンド「借り物の星空」"
+    "title": "KB　奏花バレンタイン・バッドエンド「借り物の星空」"
   },
   {
     "id": "line_05137",
@@ -46057,11 +46005,11 @@
     "operation": "state_change",
     "directive": {
       "operation": "state_change",
-      "text": "奏花バッドエンド回収 / タイトルへ",
+    "text": "奏花バレンタイン・バッドエンド回収 / タイトルへ",
       "effects": [
         {
           "type": "instruction",
-          "text": "奏花バッドエンド回収"
+        "text": "奏花バレンタイン・バッドエンド回収"
         },
         {
           "type": "instruction",
@@ -46072,7 +46020,7 @@
       "ending": {
         "type": "bad",
         "title": null,
-        "text": "奏花バッドエンド回収 / タイトルへ"
+      "text": "奏花バレンタイン・バッドエンド回収 / タイトルへ"
       }
     }
   },
@@ -46958,7 +46906,7 @@
     "section_uid": "section_0261",
     "section_key": "KV",
     "level": 3,
-    "title": "条件不足・失恋エンド「正確な現在地」"
+    "title": "条件不足・バッドエンド「正確な現在地」"
   },
   {
     "id": "line_05281",
@@ -47117,11 +47065,11 @@
     "operation": "state_change",
     "directive": {
       "operation": "state_change",
-      "text": "奏花失恋エンド回収 / タイトルへ",
+    "text": "奏花バレンタイン・バッドエンド回収 / タイトルへ",
       "effects": [
         {
           "type": "instruction",
-          "text": "奏花失恋エンド回収"
+        "text": "奏花バレンタイン・バッドエンド回収"
         },
         {
           "type": "instruction",
@@ -47130,9 +47078,9 @@
       ],
       "route_jump": null,
       "ending": {
-        "type": "ending",
+      "type": "bad",
         "title": null,
-        "text": "奏花失恋エンド回収 / タイトルへ"
+      "text": "奏花バレンタイン・バッドエンド回収 / タイトルへ"
       }
     }
   },
@@ -52057,7 +52005,7 @@
     "choice_group_id": "choice_048",
     "option_id": "choice_048_option_01",
     "option_key": "A",
-    "text": "沈黙を埋めるため話し続ける",
+    "text": "会話が途切れないよう、自分から話題を続ける",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "T8-A",
@@ -52074,7 +52022,7 @@
     "choice_group_id": "choice_048",
     "option_id": "choice_048_option_02",
     "option_key": "B",
-    "text": "面白い話を要求する",
+    "text": "気分が変わるよう、面白い話を頼む",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "T8-B",
@@ -53212,7 +53160,7 @@
     "section_uid": "section_0299",
     "section_key": "TB",
     "level": 2,
-    "title": "TB　翔希子バッドエンド「最後まで笑わせて」"
+    "title": "TB　翔希子バレンタイン・バッドエンド「最後まで笑わせて」"
   },
   {
     "id": "line_06059",
@@ -53435,11 +53383,11 @@
     "operation": "state_change",
     "directive": {
       "operation": "state_change",
-      "text": "翔希子バッドエンド回収 / タイトルへ",
+    "text": "翔希子バレンタイン・バッドエンド回収 / タイトルへ",
       "effects": [
         {
           "type": "instruction",
-          "text": "翔希子バッドエンド回収"
+        "text": "翔希子バレンタイン・バッドエンド回収"
         },
         {
           "type": "instruction",
@@ -53450,7 +53398,7 @@
       "ending": {
         "type": "bad",
         "title": null,
-        "text": "翔希子バッドエンド回収 / タイトルへ"
+      "text": "翔希子バレンタイン・バッドエンド回収 / タイトルへ"
       }
     }
   },
@@ -54010,7 +53958,7 @@
     "section_uid": "section_0304",
     "section_key": "TV",
     "level": 3,
-    "title": "条件不足・失恋エンド"
+    "title": "条件不足・バッドエンド"
   },
   {
     "id": "line_06158",
@@ -54143,11 +54091,11 @@
     "operation": "state_change",
     "directive": {
       "operation": "state_change",
-      "text": "翔希子失恋エンド回収 / タイトルへ",
+    "text": "翔希子バレンタイン・バッドエンド回収 / タイトルへ",
       "effects": [
         {
           "type": "instruction",
-          "text": "翔希子失恋エンド回収"
+        "text": "翔希子バレンタイン・バッドエンド回収"
         },
         {
           "type": "instruction",
@@ -54156,9 +54104,9 @@
       ],
       "route_jump": null,
       "ending": {
-        "type": "ending",
+      "type": "bad",
         "title": null,
-        "text": "翔希子失恋エンド回収 / タイトルへ"
+      "text": "翔希子バレンタイン・バッドエンド回収 / タイトルへ"
       }
     }
   },
@@ -57803,7 +57751,7 @@
     "choice_group_id": "choice_056",
     "option_id": "choice_056_option_01",
     "option_key": "A",
-    "text": "無理に謎を追加",
+    "text": "時間内に作れる暗号を一つ追加する",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "M6-A",
@@ -57820,7 +57768,7 @@
     "choice_group_id": "choice_056",
     "option_id": "choice_056_option_02",
     "option_key": "B",
-    "text": "出口だけを作る",
+    "text": "謎を増やさず、休憩できる出口を作る",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "M6-B",
@@ -60246,7 +60194,7 @@
     "section_uid": "section_0342",
     "section_key": "MB",
     "level": 2,
-    "title": "MB　美由紀バッドエンド「CONTINUE? NO」"
+    "title": "MB　美由紀バレンタイン・バッドエンド「CONTINUE? NO」"
   },
   {
     "id": "line_06942",
@@ -60532,11 +60480,11 @@
     "operation": "state_change",
     "directive": {
       "operation": "state_change",
-      "text": "美由紀バッドエンド回収 / タイトルへ",
+    "text": "美由紀バレンタイン・バッドエンド回収 / タイトルへ",
       "effects": [
         {
           "type": "instruction",
-          "text": "美由紀バッドエンド回収"
+        "text": "美由紀バレンタイン・バッドエンド回収"
         },
         {
           "type": "instruction",
@@ -60547,7 +60495,7 @@
       "ending": {
         "type": "bad",
         "title": null,
-        "text": "美由紀バッドエンド回収 / タイトルへ"
+      "text": "美由紀バレンタイン・バッドエンド回収 / タイトルへ"
       }
     }
   },
@@ -61185,7 +61133,7 @@
     "section_uid": "section_0347",
     "section_key": "MV",
     "level": 3,
-    "title": "条件不足・失恋エンド"
+    "title": "条件不足・バッドエンド"
   },
   {
     "id": "line_07059",
@@ -61344,11 +61292,11 @@
     "operation": "state_change",
     "directive": {
       "operation": "state_change",
-      "text": "美由紀失恋エンド回収 / タイトルへ",
+    "text": "美由紀バレンタイン・バッドエンド回収 / タイトルへ",
       "effects": [
         {
           "type": "instruction",
-          "text": "美由紀失恋エンド回収"
+        "text": "美由紀バレンタイン・バッドエンド回収"
         },
         {
           "type": "instruction",
@@ -61357,9 +61305,9 @@
       ],
       "route_jump": null,
       "ending": {
-        "type": "ending",
+      "type": "bad",
         "title": null,
-        "text": "美由紀失恋エンド回収 / タイトルへ"
+      "text": "美由紀バレンタイン・バッドエンド回収 / タイトルへ"
       }
     }
   },
@@ -64819,7 +64767,7 @@
     "choice_group_id": "choice_066",
     "option_id": "choice_066_option_01",
     "option_key": "A",
-    "text": "詳細な収支表だけを見せる",
+    "text": "まず詳細な収支表を見せ、数字から話す",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "Y6-A",
@@ -65446,7 +65394,7 @@
     "choice_group_id": "choice_067",
     "option_id": "choice_067_option_01",
     "option_key": "A",
-    "text": "厳かな写真だけ",
+    "text": "厳かな写真を中心に構成する",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "Y7-A",
@@ -65480,7 +65428,7 @@
     "choice_group_id": "choice_067",
     "option_id": "choice_067_option_03",
     "option_key": "C",
-    "text": "湘爾だけを目立たせる",
+    "text": "湘爾を主役として大きく写す",
     "condition_text": null,
     "requirements": [],
     "target_section_key": "Y7-C",
@@ -65924,9 +65872,9 @@
     "operation": "background",
     "directive": {
       "operation": "background",
-      "text": "`cafe.png`",
-      "file_name": "cafe.png",
-      "asset_path": "assets/background/cafe.png"
+      "text": "`station_christmas.png`",
+      "file_name": "station_christmas.png",
+      "asset_path": "assets/background/station_christmas.png"
     }
   },
   {
@@ -65962,12 +65910,69 @@
     "speaker": "ナレーション（颯真）",
     "character_id": "natsumi",
     "channel": "narration",
-    "text": "クリスマスの夜。和風喫茶の閉店後、湘爾の家族が道場の今後を話し合うことになった。俺は資料を持って同席した",
+    "text": "クリスマスの夜。湘爾の家族が道場の今後を話し合うと聞いて、心配で家の前まで来てみたが、インターホンを押す勇気は持っていない。",
+    "quote_style": "speech"
+  },
+  {
+    "id": "revision_y8_sprite_surprised",
+    "index": 3836,
+    "source_line": 7679,
+    "type": "directive",
+    "section_uid": "section_0377",
+    "section_key": "Y8",
+    "operation": "sprites_set",
+    "directive": {
+      "operation": "sprites_set",
+      "text": "左=`natsumi_nomal.png` / 右=`shoji_surprised.png`",
+      "sprites": [
+        {
+          "position": "left",
+          "position_label": "左",
+          "file_name": "natsumi_nomal.png",
+          "asset_path": "assets/characters/natsumi_nomal.png",
+          "character_id": "natsumi",
+          "expression": "nomal"
+        },
+        {
+          "position": "right",
+          "position_label": "右",
+          "file_name": "shoji_surprised.png",
+          "asset_path": "assets/characters/shoji_surprised.png",
+          "character_id": "shoji",
+          "expression": "surprised"
+        }
+      ]
+    }
+  },
+  {
+    "id": "revision_y8_shoji_arrival",
+    "index": 3837,
+    "source_line": 7681,
+    "type": "dialogue",
+    "section_uid": "section_0377",
+    "section_key": "Y8",
+    "speaker": "湘爾",
+    "character_id": "shoji",
+    "channel": "dialogue",
+    "text": "こんな夜中に家の前に夏海くんが？！なんで…",
+    "quote_style": "speech"
+  },
+  {
+    "id": "revision_y8_natsumi_reply",
+    "index": 3838,
+    "source_line": 7683,
+    "type": "dialogue",
+    "section_uid": "section_0377",
+    "section_key": "Y8",
+    "speaker": "颯真",
+    "character_id": "natsumi",
+    "channel": "dialogue",
+    "text": "あいや、これは別に、、、ちょっと心配になって。",
     "quote_style": "speech"
   },
   {
     "id": "line_07647",
-    "index": 3836,
+    "index": 3839,
     "source_line": 7647,
     "type": "directive",
     "section_uid": "section_0377",
@@ -65997,8 +66002,49 @@
     }
   },
   {
+    "id": "revision_y8_shoji_invitation",
+    "index": 3840,
+    "source_line": 7687,
+    "type": "dialogue",
+    "section_uid": "section_0377",
+    "section_key": "Y8",
+    "speaker": "湘爾",
+    "character_id": "shoji",
+    "channel": "dialogue",
+    "text": "ちょうど今、道場の存続について家族で話していたところよ。一緒に話を聞いてくれる？",
+    "quote_style": "speech"
+  },
+  {
+    "id": "revision_y8_background_cafe",
+    "index": 3841,
+    "source_line": 7689,
+    "type": "directive",
+    "section_uid": "section_0377",
+    "section_key": "Y8",
+    "operation": "background",
+    "directive": {
+      "operation": "background",
+      "text": "`cafe.png`",
+      "file_name": "cafe.png",
+      "asset_path": "assets/background/cafe.png"
+    }
+  },
+  {
+    "id": "revision_y8_living_room",
+    "index": 3842,
+    "source_line": 7691,
+    "type": "dialogue",
+    "section_uid": "section_0377",
+    "section_key": "Y8",
+    "speaker": "ナレーション（颯真）",
+    "character_id": "natsumi",
+    "channel": "narration",
+    "text": "俺はリビングに上がって湘爾一家と並んでちゃぶ台を囲んだ。",
+    "quote_style": "speech"
+  },
+  {
     "id": "line_07649",
-    "index": 3837,
+    "index": 3843,
     "source_line": 7649,
     "type": "dialogue",
     "section_uid": "section_0377",
@@ -66011,7 +66057,7 @@
   },
   {
     "id": "line_07651",
-    "index": 3838,
+    "index": 3844,
     "source_line": 7651,
     "type": "dialogue",
     "section_uid": "section_0377",
@@ -66019,7 +66065,7 @@
     "speaker": "颯真（心の声）",
     "character_id": "natsumi",
     "channel": "internal",
-    "text": "以前の結論へ戻ろうとしている。話すのは湘爾であるべきだ。でも、一人で全部説明させるのも違う",
+    "text": "湘爾が以前の結論へ戻ろうとしている。話すのは湘爾であるべきだ。でも、一人で全部説明させるのも違う",
     "quote_style": "speech"
   },
   {
@@ -67311,7 +67357,7 @@
     "section_uid": "section_0385",
     "section_key": "YB",
     "level": 2,
-    "title": "YB　湘爾バッドエンド「家のための正解」"
+    "title": "YB　湘爾バレンタイン・バッドエンド「家のための正解」"
   },
   {
     "id": "line_07815",
@@ -67538,11 +67584,11 @@
     "operation": "state_change",
     "directive": {
       "operation": "state_change",
-      "text": "湘爾バッドエンド回収 / タイトルへ",
+    "text": "湘爾バレンタイン・バッドエンド回収 / タイトルへ",
       "effects": [
         {
           "type": "instruction",
-          "text": "湘爾バッドエンド回収"
+        "text": "湘爾バレンタイン・バッドエンド回収"
         },
         {
           "type": "instruction",
@@ -67553,7 +67599,7 @@
       "ending": {
         "type": "bad",
         "title": null,
-        "text": "湘爾バッドエンド回収 / タイトルへ"
+      "text": "湘爾バレンタイン・バッドエンド回収 / タイトルへ"
       }
     }
   },
@@ -68206,7 +68252,7 @@
     "section_uid": "section_0390",
     "section_key": "YV",
     "level": 3,
-    "title": "条件不足・失恋エンド"
+    "title": "条件不足・バッドエンド"
   },
   {
     "id": "line_07924",
@@ -68365,11 +68411,11 @@
     "operation": "state_change",
     "directive": {
       "operation": "state_change",
-      "text": "湘爾失恋エンド回収 / タイトルへ",
+    "text": "湘爾バレンタイン・バッドエンド回収 / タイトルへ",
       "effects": [
         {
           "type": "instruction",
-          "text": "湘爾失恋エンド回収"
+        "text": "湘爾バレンタイン・バッドエンド回収"
         },
         {
           "type": "instruction",
@@ -68378,9 +68424,9 @@
       ],
       "route_jump": null,
       "ending": {
-        "type": "ending",
+      "type": "bad",
         "title": null,
-        "text": "湘爾失恋エンド回収 / タイトルへ"
+      "text": "湘爾バレンタイン・バッドエンド回収 / タイトルへ"
       }
     }
   },
@@ -78308,23 +78354,15 @@
     "operation": "state_change",
     "directive": {
       "operation": "state_change",
-      "text": "グランドエピローグ回収 / タイトルへ",
+    "text": "グランドエピローグ閲覧完了",
       "effects": [
         {
           "type": "instruction",
-          "text": "グランドエピローグ回収"
-        },
-        {
-          "type": "instruction",
-          "text": "タイトルへ"
-        }
-      ],
-      "route_jump": null,
-      "ending": {
-        "type": "ending",
-        "title": null,
-        "text": "グランドエピローグ回収 / タイトルへ"
+        "text": "グランドエピローグ閲覧完了"
       }
+    ],
+    "route_jump": null,
+    "ending": null
     }
   },
   {
@@ -78570,7 +78608,7 @@
     "type": "bullet",
     "section_uid": "section_0483",
     "section_key": null,
-    "text": "ハッピー条件の必須フラグ、好感度、ルート固有値が不足する場合は、必ず各ヒロインの失恋エンドを再生する。"
+    "text": "ハッピー条件の必須フラグ、好感度、ルート固有値が不足する場合は、2月14日に必ず各ヒロインのバレンタイン・バッドエンドを再生する。"
   },
   {
     "id": "line_09200",
@@ -78819,7 +78857,7 @@
     "type": "paragraph",
     "section_uid": "section_0489",
     "section_key": null,
-    "text": "上記を満たさない場合は各ルートの失恋エンドへ移行する。各破局フラグを所持する場合は、数値やほかのフラグに関係なくバッドエンドを優先する。"
+    "text": "上記を満たさない場合は2月14日に各ルートのバレンタイン・バッドエンドへ移行する。各破局フラグを所持する場合は、数値やほかのフラグに関係なくバッドエンドを優先する。"
   }
 ];
   const SECTIONS = [
@@ -81893,7 +81931,7 @@
     "uid": "section_0103",
     "key": null,
     "context_key": null,
-    "title": "II. ルート判定とノーマルエンド",
+    "title": "II. ルート判定とバレンタイン・バッドエンド",
     "level": 1,
     "heading_node_id": "line_02579",
     "start_index": 1299,
@@ -82091,7 +82129,7 @@
     "uid": "section_0111",
     "key": "N00",
     "context_key": "N00",
-    "title": "N00　ノーマルエンド「頼れるサッカー部員」",
+    "title": "N00　バレンタイン・バッドエンド「頼れるサッカー部員」",
     "level": 2,
     "heading_node_id": "line_02695",
     "start_index": 1359,
@@ -83373,7 +83411,7 @@
     "uid": "section_0158",
     "key": "JB",
     "context_key": "JB",
-    "title": "JB　珠梨バッドエンド「純白の距離」",
+    "title": "JB　珠梨バレンタイン・バッドエンド「純白の距離」",
     "level": 2,
     "heading_node_id": "line_03633",
     "start_index": 1827,
@@ -83538,7 +83576,7 @@
     "uid": "section_0164",
     "key": null,
     "context_key": "JV",
-    "title": "条件不足・失恋エンド",
+    "title": "条件不足・バッドエンド",
     "level": 3,
     "heading_node_id": "line_03758",
     "start_index": 1889,
@@ -85773,7 +85811,7 @@
     "uid": "section_0253",
     "key": "KB",
     "context_key": "KB",
-    "title": "KB　奏花バッドエンド「借り物の星空」",
+    "title": "KB　奏花バレンタイン・バッドエンド「借り物の星空」",
     "level": 2,
     "heading_node_id": "line_05135",
     "start_index": 2584,
@@ -85982,7 +86020,7 @@
     "uid": "section_0261",
     "key": null,
     "context_key": "KV",
-    "title": "条件不足・失恋エンド「正確な現在地」",
+    "title": "条件不足・バッドエンド「正確な現在地」",
     "level": 3,
     "heading_node_id": "line_05279",
     "start_index": 2656,
@@ -87026,7 +87064,7 @@
     "uid": "section_0299",
     "key": "TB",
     "context_key": "TB",
-    "title": "TB　翔希子バッドエンド「最後まで笑わせて」",
+    "title": "TB　翔希子バレンタイン・バッドエンド「最後まで笑わせて」",
     "level": 2,
     "heading_node_id": "line_06057",
     "start_index": 3044,
@@ -87160,7 +87198,7 @@
     "uid": "section_0304",
     "key": null,
     "context_key": "TV",
-    "title": "条件不足・失恋エンド",
+    "title": "条件不足・バッドエンド",
     "level": 3,
     "heading_node_id": "line_06156",
     "start_index": 3093,
@@ -88207,7 +88245,7 @@
     "uid": "section_0342",
     "key": "MB",
     "context_key": "MB",
-    "title": "MB　美由紀バッドエンド「CONTINUE? NO」",
+    "title": "MB　美由紀バレンタイン・バッドエンド「CONTINUE? NO」",
     "level": 2,
     "heading_node_id": "line_06940",
     "start_index": 3484,
@@ -88350,7 +88388,7 @@
     "uid": "section_0347",
     "key": null,
     "context_key": "MV",
-    "title": "条件不足・失恋エンド",
+    "title": "条件不足・バッドエンド",
     "level": 3,
     "heading_node_id": "line_07057",
     "start_index": 3542,
@@ -89383,7 +89421,7 @@
     "uid": "section_0385",
     "key": "YB",
     "context_key": "YB",
-    "title": "YB　湘爾バッドエンド「家のための正解」",
+    "title": "YB　湘爾バレンタイン・バッドエンド「家のための正解」",
     "level": 2,
     "heading_node_id": "line_07813",
     "start_index": 3919,
@@ -89522,7 +89560,7 @@
     "uid": "section_0390",
     "key": null,
     "context_key": "YV",
-    "title": "条件不足・失恋エンド",
+    "title": "条件不足・バッドエンド",
     "level": 3,
     "heading_node_id": "line_07922",
     "start_index": 3973,
@@ -94395,13 +94433,13 @@
         "source_line": 3560,
         "option_key": "B",
         "text": "選択肢と結果を説明し、本人に決めてもらう",
-        "condition_text": "話術330以上",
+        "condition_text": "話術280以上",
         "requirements": [
           {
             "type": "stat",
             "target": "話術",
             "comparator": "gte",
-            "value": 330
+            "value": 280
           }
         ],
         "target_section_key": "J9-B",
@@ -94544,7 +94582,7 @@
         "node_id": "line_03938",
         "source_line": 3938,
         "option_key": "A",
-        "text": "機械だけ撮り、二人は写らない",
+        "text": "機械を中心に撮影し、二人は裏方に回る",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "K2-A",
@@ -94587,7 +94625,7 @@
         "node_id": "line_03941",
         "source_line": 3941,
         "option_key": "D",
-        "text": "奏花だけをモデルにし、自分は撮影する",
+        "text": "奏花をモデルにし、自分は撮影役に回る",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "K2-D",
@@ -94686,7 +94724,7 @@
         "node_id": "line_04202",
         "source_line": 4202,
         "option_key": "A",
-        "text": "映像を削除し、忘れる",
+        "text": "映像を削除して、次の観測へ切り替える",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "K4-A",
@@ -94833,7 +94871,7 @@
         "node_id": "line_04448",
         "source_line": 4448,
         "option_key": "A",
-        "text": "端末を奪い、自分で案内を続ける",
+        "text": "端末を引き取り、自分が案内を続ける",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "K6-A",
@@ -94845,7 +94883,7 @@
         "node_id": "line_04449",
         "source_line": 4449,
         "option_key": "B",
-        "text": "企画を中止し、故障を隠す",
+        "text": "企画をいったん止め、故障の説明は後に回す",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "K6-B",
@@ -95276,7 +95314,7 @@
         "node_id": "line_05049",
         "source_line": 5049,
         "option_key": "B",
-        "text": "自分の名前だけ消す",
+        "text": "共同制作者から自分の名前を外す",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "K9-B",
@@ -95754,7 +95792,7 @@
         "node_id": "line_05909",
         "source_line": 5909,
         "option_key": "A",
-        "text": "沈黙を埋めるため話し続ける",
+        "text": "会話が途切れないよう、自分から話題を続ける",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "T8-A",
@@ -95766,7 +95804,7 @@
         "node_id": "line_05910",
         "source_line": 5910,
         "option_key": "B",
-        "text": "面白い話を要求する",
+        "text": "気分が変わるよう、面白い話を頼む",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "T8-B",
@@ -96149,7 +96187,7 @@
         "node_id": "line_06632",
         "source_line": 6632,
         "option_key": "A",
-        "text": "無理に謎を追加",
+        "text": "時間内に作れる暗号を一つ追加する",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "M6-A",
@@ -96161,7 +96199,7 @@
         "node_id": "line_06633",
         "source_line": 6633,
         "option_key": "B",
-        "text": "出口だけを作る",
+        "text": "謎を増やさず、休憩できる出口を作る",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "M6-B",
@@ -96646,7 +96684,7 @@
         "node_id": "line_07503",
         "source_line": 7503,
         "option_key": "A",
-        "text": "詳細な収支表だけを見せる",
+        "text": "まず詳細な収支表を見せ、数字から話す",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "Y6-A",
@@ -96697,7 +96735,7 @@
         "node_id": "line_07581",
         "source_line": 7581,
         "option_key": "A",
-        "text": "厳かな写真だけ",
+        "text": "厳かな写真を中心に構成する",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "Y7-A",
@@ -96721,7 +96759,7 @@
         "node_id": "line_07583",
         "source_line": 7583,
         "option_key": "C",
-        "text": "湘爾だけを目立たせる",
+        "text": "湘爾を主役として大きく写す",
         "condition_text": null,
         "requirements": [],
         "target_section_key": "Y7-C",
@@ -96935,6 +96973,188 @@
   "action_narratives": 45,
   "calendar_event_dates": 75
 };
+
+  function create_date_event(title, heroine_opening, natsumi_reply, heroine_closing, ending_expression) {
+    return {
+      title,
+      lines: [
+        { role: "heroine", text: heroine_opening, expression: "nomal" },
+        { role: "natsumi", text: natsumi_reply, expression: "nomal" },
+        { role: "heroine", text: heroine_closing, expression: ending_expression || "smiling" },
+      ],
+    };
+  }
+
+  const DATE_DESTINATIONS = {
+    amusement_park: {
+      code: "A",
+      name: "遊園地",
+      parameters: ["運動", "魅力"],
+      background: "shrine_festival.png",
+    },
+    three_dimensional_maze: {
+      code: "B",
+      name: "立体迷路",
+      parameters: ["運動", "知識"],
+      background: "school_hallway.png",
+    },
+    shopping_street: {
+      code: "C",
+      name: "商店街",
+      parameters: ["容姿", "魅力"],
+      background: "shopping_street.png",
+    },
+    movie_theater: {
+      code: "D",
+      name: "映画館",
+      parameters: ["話術", "容姿"],
+      background: "festival_stage.png",
+    },
+    game_arcade: {
+      code: "E",
+      name: "ゲームセンター",
+      parameters: ["知識", "話術"],
+      background: "game_arcade.png",
+    },
+  };
+
+  const DATE_EVENT_SCRIPTS = {
+    J: {
+      heroine: "珠梨",
+      character_id: "juri",
+      refusal: "珠梨「ごめんなさい。今のままでは一日を一緒に楽しむ余裕がなさそうなの」準備不足を見抜かれ、誘いは次の機会へ持ち越しになった。",
+      destinations: {
+        amusement_park: [
+          create_date_event("計画表のない列", "待ち時間を全部足すと、三つしか乗れないわ", "今日は効率より、並んで話す時間も入れよう", "予定にない時間を楽しむ練習ね"),
+          create_date_event("閉園前の観覧車", "予定した乗り物は全部回れたわ", "最後に一つ、予定外の観覧車は？", "それなら今日の余白として追加するわ", "embarrassed"),
+        ],
+        three_dimensional_maze: [
+          create_date_event("一本道を疑う", "案内図では、この階段が最短のはずなのに", "立体だと上から見た正解だけじゃ足りないな", "迷う前提で二人の道を決めましょう"),
+          create_date_event("手を離さない目印", "また同じ青い扉へ戻ってきたわ", "次の角まで、手をつないだ方を目印にしよう", "目印としてなら合理的ね。次の角を過ぎても", "embarrassed"),
+        ],
+        shopping_street: [
+          create_date_event("試着室の採点", "この服は動きやすさ七十点、色は八十点ね", "珠梨が笑ったから、今ので百点", "その採点方法は反則だけれど、採用するわ", "embarrassed"),
+          create_date_event("予定外の贈り物", "買う物は決めてきたのに、この飾りも気になるわ", "予定外でも、珠梨が欲しいなら見よう", "あなたと選んだ物として予定表へ残すわ"),
+        ],
+        movie_theater: [
+          create_date_event("上映前の予習", "登場人物と時系列は確認してきたわ", "予習したら驚けなくならない？", "今日はあなたと同じところで驚く予定に変えるわ"),
+          create_date_event("エンドロールの余白", "次の予定へ移る時間だけれど", "まだ感想を話し終わってない", "では五分だけ余白を作るわ。たぶん五分では足りないけれど"),
+        ],
+        game_arcade: [
+          create_date_event("景品の管理番号", "景品にも番号を振れば、狙う順番を整理できるわ", "取れたら番号じゃなくて珠梨の名前を書こう", "共同で取った物なのに、私の名前でいいの？", "embarrassed"),
+          create_date_event("ミスも得点", "リズムを外した回数なら私の負けね", "笑った回数なら二人とも勝ち", "その採点なら、もう一曲だけ続けましょう"),
+        ],
+      },
+    },
+    K: {
+      heroine: "奏花",
+      character_id: "souka",
+      refusal: "奏花「今の先輩とは、目的地で安全に楽しく過ごす計算が成立しません」率直な判定に負け、誘い直すための準備から始めることになった。",
+      destinations: {
+        amusement_park: [
+          create_date_event("安全バーの再確認", "安全バーを三回確認しました。先輩の分も確認します", "係の人より丁寧だな", "先輩は交換できない部品なので重要です", "embarrassed"),
+          create_date_event("お化け屋敷のセンサー", "暗闇用の距離センサーを持ってきました", "使ったらお化けより先に出口が分かる", "では電源を切ります。先輩の袖をセンサー代わりにします", "embarrassed"),
+        ],
+        three_dimensional_maze: [
+          create_date_event("左手の法則", "左の壁へ手をつけ続ければ出られるはずです", "階段で壁が途切れた", "理論に立体の修正が必要です。先輩、手を貸してください"),
+          create_date_event("迷子のログ", "同じ場所を四回通りました。失敗ログは十分です", "じゃあ五回目は景色を楽しもう", "迷っているのに楽しいのは、先輩がいる影響です"),
+        ],
+        shopping_street: [
+          create_date_event("部品より服", "服の店は型番が書いていないので選びにくいです", "色と着た時の気分で選べばいい", "先輩が見つけやすい色にします", "embarrassed"),
+          create_date_event("二つのキーホルダー", "同じ形が二つあります。性能も同じです", "じゃあ一つずつ持とう", "離れても同じ識別子です。合理的で、少しうれしいです"),
+        ],
+        movie_theater: [
+          create_date_event("映画の物理法則", "今の落下速度は不自然です", "映画の中では気持ちが重力より強いんだよ", "非科学的ですが、先輩の説明なら記録します"),
+          create_date_event("理由のない涙", "故障していないのに涙が出ました", "感動したってことだと思う", "では原因は先輩と見た映画です。修理は不要です", "embarrassed"),
+        ],
+        game_arcade: [
+          create_date_event("クレーンの座標", "右へ二センチ、奥へ一センチです", "計算通りでも景品が滑った", "次は先輩の感覚を変数へ加えます"),
+          create_date_event("レースの振動", "ハンドルの振動から路面を判別できます", "俺の運転が荒いだけじゃない？", "それも測定値です。隣で観測を続けます"),
+        ],
+      },
+    },
+    T: {
+      heroine: "翔希子",
+      character_id: "shokiko",
+      refusal: "翔希子「今行ったら、先輩が私の速さについて来られなさそう！」笑ってごまかされたが、準備不足の誘いだったことはしっかり伝わった。",
+      destinations: {
+        amusement_park: [
+          create_date_event("全部乗る宣言", "入ったからには全部乗る！　休憩は帰ってから！", "最初から飛ばすと夕方に止まるぞ", "止まったら先輩が充電して！"),
+          create_date_event("観覧車の静かな頂上", "高いね。学校も海も、ちっちゃい", "今日は実況しないんだ", "今は先輩と同じ景色を見たいから", "embarrassed"),
+        ],
+        three_dimensional_maze: [
+          create_date_event("迷路内実況", "実況！　二人は開始三分で現在地を失いました！", "観客はいないけどな", "先輩が聞いてるから一名満員です！"),
+          create_date_event("間違えた出口", "出口だ！　……入口だった！", "戻った分、もう一回遊べる", "その考え方好き！　次は一緒に間違えよう！"),
+        ],
+        shopping_street: [
+          create_date_event("即席ステージ衣装", "この帽子なら商店街の真ん中でも主役になれる！", "もう声の大きさで主役だよ", "じゃあ先輩は隣の相方役ね！"),
+          create_date_event("食べ歩きの半分", "この焼き菓子おいしい！　先輩も一口！", "翔希子の分が減るぞ", "半分こなら、おいしい話も二人分になる！"),
+        ],
+        movie_theater: [
+          create_date_event("声を飲み込む練習", "今の場面、絶対『後ろ！』って言いたかった！", "ちゃんと黙れたから偉い", "終わったから十回分まとめて言うね！"),
+          create_date_event("泣いた方が勝ち", "先輩、泣いた？　私はちょっとだけ！", "ハンカチが全部答えてる", "今日は感動した方が勝ち。だから私の勝ち！", "embarrassed"),
+        ],
+        game_arcade: [
+          create_date_event("リズム対決", "負けた方が勝った方を褒める！", "どっちでも得するルールだな", "デートの勝負は二人とも得するようにできてます！"),
+          create_date_event("写真シールの落書き", "先輩の写真に猫耳を追加！", "翔希子には何を描けばいい？", "何も足さなくても楽しい顔してるでしょ！"),
+        ],
+      },
+    },
+    M: {
+      heroine: "美由紀",
+      character_id: "miyuki",
+      refusal: "美由紀「今の能力値で誘うの、準備画面を飛ばしすぎ」容赦なく断られた。次は条件を整えてから再挑戦するしかない。",
+      destinations: {
+        amusement_park: [
+          create_date_event("待ち時間の最適解", "人気順ではなく待ち時間順に回る", "デートまで攻略チャート式ですか", "嫌なら手を引いて別ルートを選んで"),
+          create_date_event("お化け役の反撃", "作り物で驚く理由がない", "今、後ろから肩を叩かれましたよ", "……先に言え。驚いてない", "embarrassed"),
+        ],
+        three_dimensional_maze: [
+          create_date_event("迷路の速度攻略", "分岐を記録。戻りは走らない。これで最短", "先輩、完全にタイムアタックですね", "隣に追いつけるなら記録は二番目でいい"),
+          create_date_event("行き止まりの休憩", "行き止まり。戻るの面倒", "少しここで休みます？", "出口がなくても、今は困らない"),
+        ],
+        shopping_street: [
+          create_date_event("似合う方を選ぶ", "右の服。左は頑張ってる感じが出すぎ", "即答ですね", "普段から見てるから。言わせるな", "embarrassed"),
+          create_date_event("古いゲーム店", "この店、二階の奥に旧作がある", "服より先輩の目が輝いてる", "商店街デートの目的は自由。ついて来て"),
+        ],
+        movie_theater: [
+          create_date_event("結末の採点", "最後の選択、あれは効率が悪い", "でも一緒に帰る方を選んだ", "効率が悪くても選ぶ理由は、少し分かる"),
+          create_date_event("ポップコーンの境界線", "こっちが私の分。線を越えたら罰ゲーム", "もう同じ箱から取ってますけど", "なら罰ゲーム。次の映画も付き合え"),
+        ],
+        game_arcade: [
+          create_date_event("ホームで協力戦", "今日は対戦じゃなく協力。足を引っ張るな", "先輩の背中は任せてください", "その台詞だけは上級者。動きも追いついた"),
+          create_date_event("旧作の最高得点", "この記録、昔の私が出した", "二人なら更新できます", "一人の記録を二人で越す。悪くない"),
+        ],
+      },
+    },
+    Y: {
+      heroine: "湘爾",
+      character_id: "shoji",
+      refusal: "湘爾「お気持ちはうれしいのですが、今は一緒に出かけても気を遣わせてしまいそうです」穏やかに断られ、誘う側の準備も必要だと知った。",
+      destinations: {
+        amusement_park: [
+          create_date_event("乗り物の作法", "乗る前にも一礼した方がよいのでしょうか", "遊園地では笑って乗れば十分", "では、隣で笑う練習をお願いします"),
+          create_date_event("観覧車から見る町", "上から見ると、道場も学校も同じ町の中ですね", "降りても隣にいるよ", "はい。その確認ができただけで安心しました", "embarrassed"),
+        ],
+        three_dimensional_maze: [
+          create_date_event("案内板への礼儀", "案内板を疑うのは失礼な気がします", "迷路は疑ってもらうためにある", "では今日は、正しく迷うことにします"),
+          create_date_event("頼る練習", "自分で出口を探すつもりでしたが、分からなくなりました", "一緒に探すための二人だよ", "頼ることも道順の一つなのですね"),
+        ],
+        shopping_street: [
+          create_date_event("喫茶店の新しいお茶", "家の店では出さない香りです", "湘爾が好きなら、今度みんなにも教えよう", "まずは二人だけの感想にしてもよいですか", "embarrassed"),
+          create_date_event("リボンの色", "この色は少し目立ちすぎるでしょうか", "湘爾に似合うから見てしまうと思う", "それでは、見つけてもらうために選びます", "embarrassed"),
+        ],
+        movie_theater: [
+          create_date_event("時代劇の所作", "今のお辞儀は、手の位置が少し違います", "内容よりそこを見てた？", "気づいたことを話せる相手が隣にいると楽しいです"),
+          create_date_event("恋愛映画の距離", "主人公たちは、なぜ急に手をつなげるのでしょう", "試してみたら分かるかも", "映画が終わるまで、答えを確かめてもよいです", "embarrassed"),
+        ],
+        game_arcade: [
+          create_date_event("弓のゲーム", "本物の弓とは重さが違います", "でも真ん中に当てた", "先輩が見ている方が、普段より集中できます"),
+          create_date_event("ぬいぐるみの行き先", "取れましたが、置く場所を決めていません", "俺の部屋で預かろうか", "では次に会う理由として、預けます", "embarrassed"),
+        ],
+      },
+    },
+  };
 
   const WEEKLY_SYSTEM = (function () {
     const slot_labels = Object.freeze({
@@ -97562,7 +97782,7 @@
           ] },
           { week: 4, slots: [
             route_slot("12月24日", "weekday_1", { J: "J7", K: "K8", T: "T7", M: "M8", Y: "Y8" }),
-            route_slot("12月26日", "weekday_2", { J: { section_key: "JB", condition: "bad" } }),
+            free_slot("12月26日", "weekday_2"),
             route_slot("12月31日", "holiday_1", { T: "T8" }),
           ] },
         ],
@@ -97589,11 +97809,7 @@
           { week: 4, slots: [
             route_slot("1月23日", "weekday_1", { J: "J9", K: "K9", M: "M9" }),
             free_slot("1月25日", "holiday_1"),
-            route_slot("1月30日", "weekday_2", {
-              K: { section_key: "KB", condition: "bad" },
-              T: "T9",
-              Y: { section_key: "YB", condition: "bad" },
-            }),
+            route_slot("1月30日", "weekday_2", { T: "T9" }),
           ] },
         ],
       },
@@ -97603,18 +97819,19 @@
         weeks: [
           { week: 1, slots: [
             free_slot("2月3日", "weekday_1"),
-            route_slot("2月7日", "weekday_2", { T: { section_key: "TB", condition: "bad" } }),
+            free_slot("2月7日", "weekday_2"),
             free_slot("2月8日", "holiday_1"),
           ] },
           { week: 2, slots: [
             free_slot("2月10日", "weekday_1"),
             free_slot("2月12日", "weekday_2"),
             route_slot("2月14日", "holiday_1", {
-              J: { section_key: "JV", condition: "not_bad" },
-              K: { section_key: "KV", condition: "not_bad" },
-              T: { section_key: "TV", condition: "not_bad" },
-              M: { section_key: "MV", condition: "not_bad" },
-              Y: { section_key: "YV", condition: "not_bad" },
+              N: "N00",
+              J: "JV",
+              K: "KV",
+              T: "TV",
+              M: "MV",
+              Y: "YV",
             }),
           ] },
           { week: 3, slots: [
@@ -97625,7 +97842,7 @@
           { week: 4, slots: [
             free_slot("2月24日", "weekday_1"),
             free_slot("2月27日", "weekday_2"),
-            route_slot("3月1日", "holiday_1", { M: { section_key: "MB", condition: "bad" } }),
+            free_slot("3月1日", "holiday_1"),
           ] },
         ],
       },
@@ -97650,12 +97867,12 @@
       C15: "8月17日",
       C16: "8月31日",
       R00: "9月2日",
-      N00: "9月3日",
-      J1: "9月5日", J2: "9月19日", J3: "10月10日", J4: "10月24日", J5: "10月25日", J6: "11月14日", J7: "12月24日", J8: "1月1日", J9: "1月23日", JB: "12月26日", JV: "2月14日",
-      K1: "9月5日", K2: "9月19日", K3: "9月26日", K4: "10月10日", K5: "10月24日", K6: "10月25日", K7: "11月16日", K8: "12月24日", K9: "1月23日", KB: "1月30日", KV: "2月14日",
-      T1: "9月5日", T2: "9月12日", T3: "10月10日", T4: "10月25日", T5: "10月31日", T6: "11月14日", T7: "12月24日", T8: "12月31日", T9: "1月30日", TB: "2月7日", TV: "2月14日",
-      M1: "9月5日", M2: "9月12日", M3: "10月3日", M4: "10月17日", M5: "10月20日", M6: "10月25日", M7: "11月21日", M8: "12月24日", M9: "1月23日", MB: "3月1日", MV: "2月14日",
-      Y1: "9月5日", Y2: "9月12日", Y3: "10月10日", Y4: "10月25日", Y5: "10月31日", Y6: "11月14日", Y7: "11月28日", Y8: "12月24日", Y9: "1月2日", YB: "1月30日", YV: "2月14日",
+      N00: "2月14日",
+      J1: "9月5日", J2: "9月19日", J3: "10月10日", J4: "10月24日", J5: "10月25日", J6: "11月14日", J7: "12月24日", J8: "1月1日", J9: "1月23日", JB: "2月14日", JV: "2月14日",
+      K1: "9月5日", K2: "9月19日", K3: "9月26日", K4: "10月10日", K5: "10月24日", K6: "10月25日", K7: "11月16日", K8: "12月24日", K9: "1月23日", KB: "2月14日", KV: "2月14日",
+      T1: "9月5日", T2: "9月12日", T3: "10月10日", T4: "10月25日", T5: "10月31日", T6: "11月14日", T7: "12月24日", T8: "12月31日", T9: "1月30日", TB: "2月14日", TV: "2月14日",
+      M1: "9月5日", M2: "9月12日", M3: "10月3日", M4: "10月17日", M5: "10月20日", M6: "10月25日", M7: "11月21日", M8: "12月24日", M9: "1月23日", MB: "2月14日", MV: "2月14日",
+      Y1: "9月5日", Y2: "9月12日", Y3: "10月10日", Y4: "10月25日", Y5: "10月31日", Y6: "11月14日", Y7: "11月28日", Y8: "12月24日", Y9: "1月2日", YB: "2月14日", YV: "2月14日",
       GRAND_EPILOGUE: "翌年4月8日",
     };
 
@@ -97665,6 +97882,16 @@
       slot_labels,
       free_actions,
       heroine_visits,
+      date_destinations: DATE_DESTINATIONS,
+      date_events: DATE_EVENT_SCRIPTS,
+      date_refusal_threshold: 150,
+      date_visit_limit: 2,
+      date_affection_tiers: [
+        { minimum_total: 450, affection: 20 },
+        { minimum_total: 350, affection: 16 },
+        { minimum_total: 250, affection: 12 },
+        { minimum_total: 151, affection: 8 },
+      ],
       common_months,
       route_months,
       event_dates,
@@ -97688,6 +97915,210 @@
     });
   }());
 
+  function append_date_event_sections() {
+    Object.entries(DATE_EVENT_SCRIPTS).forEach(function ([route_key, route_dates]) {
+      Object.entries(route_dates.destinations).forEach(function ([destination_id, events]) {
+        const destination = DATE_DESTINATIONS[destination_id];
+
+        events.forEach(function (event, event_index) {
+          const visit_number = event_index + 1;
+          const section_key = `DATE-${route_key}-${destination.code}-${visit_number}`;
+          const section_uid = `date_section_${route_key}_${destination_id}_${visit_number}`;
+          const node_id_prefix = `date_${route_key}_${destination_id}_${visit_number}`;
+          const direct_node_ids = [];
+
+          function append_node(node) {
+            node.index = NODES.length;
+            NODES.push(node);
+            direct_node_ids.push(node.id);
+          }
+
+          event.section_key = section_key;
+          event.destination_id = destination_id;
+          event.visit_number = visit_number;
+
+          append_node({
+            id: `${node_id_prefix}_heading`,
+            source_line: null,
+            type: "heading",
+            section_uid,
+            section_key,
+            level: 2,
+            title: `${section_key}　${route_dates.heroine}・${destination.name}「${event.title}」`,
+          });
+          append_node({
+            id: `${node_id_prefix}_background`,
+            source_line: null,
+            type: "directive",
+            section_uid,
+            section_key,
+            operation: "background",
+            directive: {
+              operation: "background",
+              text: `\`${destination.background}\``,
+              file_name: destination.background,
+              asset_path: `assets/background/${destination.background}`,
+            },
+          });
+          append_node({
+            id: `${node_id_prefix}_sprites`,
+            source_line: null,
+            type: "directive",
+            section_uid,
+            section_key,
+            operation: "sprites_set",
+            directive: {
+              operation: "sprites_set",
+              text: `左=\`natsumi_nomal.png\` / 右=\`${route_dates.character_id}_nomal.png\``,
+              sprites: [
+                {
+                  position: "left",
+                  position_label: "左",
+                  file_name: "natsumi_nomal.png",
+                  asset_path: "assets/characters/natsumi_nomal.png",
+                  character_id: "natsumi",
+                  expression: "nomal",
+                },
+                {
+                  position: "right",
+                  position_label: "右",
+                  file_name: `${route_dates.character_id}_nomal.png`,
+                  asset_path: `assets/characters/${route_dates.character_id}_nomal.png`,
+                  character_id: route_dates.character_id,
+                  expression: "nomal",
+                },
+              ],
+            },
+          });
+
+          let heroine_expression = "nomal";
+          event.lines.forEach(function (line, line_index) {
+            const is_heroine = line.role === "heroine";
+            if (is_heroine && line.expression !== heroine_expression) {
+              heroine_expression = line.expression;
+              append_node({
+                id: `${node_id_prefix}_expression_${line_index + 1}`,
+                source_line: null,
+                type: "directive",
+                section_uid,
+                section_key,
+                operation: "sprites_update",
+                directive: {
+                  operation: "sprites_update",
+                  text: `右=\`${route_dates.character_id}_${heroine_expression}.png\``,
+                  sprites: [
+                    {
+                      position: "right",
+                      position_label: "右",
+                      file_name: `${route_dates.character_id}_${heroine_expression}.png`,
+                      asset_path: `assets/characters/${route_dates.character_id}_${heroine_expression}.png`,
+                      character_id: route_dates.character_id,
+                      expression: heroine_expression,
+                    },
+                  ],
+                },
+              });
+            }
+
+            append_node({
+              id: `${node_id_prefix}_dialogue_${line_index + 1}`,
+              source_line: null,
+              type: "dialogue",
+              section_uid,
+              section_key,
+              speaker: is_heroine ? route_dates.heroine : "颯真",
+              character_id: is_heroine ? route_dates.character_id : "natsumi",
+              channel: "dialogue",
+              text: line.text,
+              quote_style: "speech",
+            });
+          });
+
+          SECTIONS.push({
+            uid: section_uid,
+            key: section_key,
+            context_key: section_key,
+            title: `${section_key}　${route_dates.heroine}・${destination.name}「${event.title}」`,
+            level: 2,
+            heading_node_id: `${node_id_prefix}_heading`,
+            start_index: 0,
+            end_index: 0,
+            source_start_line: null,
+            source_end_line: null,
+            parent_uid: null,
+            child_uids: [],
+            direct_node_ids,
+          });
+          SECTION_INDEX[section_key] = [section_uid];
+        });
+      });
+    });
+    STATISTICS.sections = SECTIONS.length;
+  }
+
+  append_date_event_sections();
+
+  function normalize_structural_indexes() {
+    const node_index_by_id = Object.create(null);
+
+    NODES.forEach(function (node, index) {
+      node.index = index;
+      node_index_by_id[node.id] = index;
+    });
+
+    SECTIONS.forEach(function (section) {
+      const start_index = node_index_by_id[section.heading_node_id];
+      if (typeof start_index !== "number") {
+        return;
+      }
+
+      section.start_index = start_index;
+      section.end_index = NODES.length;
+      section.direct_node_ids = [];
+
+      for (let index = start_index; index < NODES.length; index += 1) {
+        const node = NODES[index];
+        if (
+          index > start_index
+          && node.type === "heading"
+          && node.level <= section.level
+        ) {
+          section.end_index = index;
+          break;
+        }
+        if (node.section_uid === section.uid) {
+          section.direct_node_ids.push(node.id);
+        }
+      }
+    });
+
+    TABLES.forEach(function (table) {
+      const row_indexes = table.row_node_ids
+        .map(function (node_id) {
+          return node_index_by_id[node_id];
+        })
+        .filter(function (index) {
+          return typeof index === "number";
+        });
+      if (row_indexes.length > 0) {
+        table.start_index = Math.min.apply(null, row_indexes);
+        table.end_index = Math.max.apply(null, row_indexes) + 1;
+      }
+    });
+
+    STATISTICS.static_nodes = NODES.length;
+    STATISTICS.source_lines = SOURCE_LINE_COUNT;
+    STATISTICS.node_types = {};
+    STATISTICS.operations = {};
+    NODES.forEach(function (node) {
+      STATISTICS.node_types[node.type] = (STATISTICS.node_types[node.type] || 0) + 1;
+      if (node.type === "directive") {
+        STATISTICS.operations[node.operation] = (STATISTICS.operations[node.operation] || 0) + 1;
+      }
+    });
+  }
+
+  normalize_structural_indexes();
 
   const node_by_id = Object.create(null);
   const section_by_uid = Object.create(null);

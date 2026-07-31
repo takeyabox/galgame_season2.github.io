@@ -331,9 +331,10 @@ select:focus-visible {
   border-color: var(--coral);
 }
 
-/* Scene layers: background < tint < characters < HUD < dialogue < choices < modal */
+/* Scene layers: background < tint < characters < HUD < lower mask < dialogue < choices < modal */
 
 .game-screen {
+  --lower-character-boundary: 29%;
   z-index: 10;
   overflow: hidden;
   background: var(--ink);
@@ -378,10 +379,10 @@ select:focus-visible {
 
 .character-sprite {
   position: absolute;
-  bottom: 17%;
+  bottom: var(--lower-character-boundary);
   display: block;
   width: auto;
-  height: 74%;
+  height: 62%;
   max-width: 40%;
   object-fit: contain;
   object-position: bottom center;
@@ -416,27 +417,38 @@ select:focus-visible {
 }
 
 .character-sprite[data-character="natsumi"] {
-  height: 77%;
+  height: 65%;
 }
 
 .character-sprite[data-character="juri"] {
-  height: 73%;
+  height: 61%;
 }
 
 .character-sprite[data-character="shokiko"] {
-  height: 60%;
+  height: 48%;
 }
 
 .character-sprite[data-character="miyuki"] {
-  height: 73%;
+  height: 61%;
 }
 
 .character-sprite[data-character="souka"] {
-  height: 69%;
+  height: 57%;
 }
 
 .character-sprite[data-character="shoji"] {
-  height: 75%;
+  height: 63%;
+}
+
+.lower-character-mask {
+  position: absolute;
+  z-index: 40;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: var(--lower-character-boundary);
+  pointer-events: none;
+  background: var(--ink);
 }
 
 .top-hud {
@@ -634,7 +646,7 @@ select:focus-visible {
   padding: clamp(1.35rem, 2.4vw, 2.1rem) 2.2rem 2.3rem;
   cursor: pointer;
   color: var(--cream);
-  background: var(--panel);
+  background: var(--ink);
   border: 3px solid var(--white);
   border-bottom: 8px solid var(--blue-bright);
   box-shadow: 8px 8px 0 rgba(255, 111, 97, 0.92);
@@ -1613,8 +1625,32 @@ select:focus-visible {
   }
 
   .character-sprite {
-    bottom: 18%;
-    height: 78%;
+    bottom: var(--lower-character-boundary);
+    height: 67%;
+  }
+
+  .character-sprite[data-character="natsumi"] {
+    height: 66%;
+  }
+
+  .character-sprite[data-character="juri"] {
+    height: 62%;
+  }
+
+  .character-sprite[data-character="shokiko"] {
+    height: 49%;
+  }
+
+  .character-sprite[data-character="miyuki"] {
+    height: 62%;
+  }
+
+  .character-sprite[data-character="souka"] {
+    height: 58%;
+  }
+
+  .character-sprite[data-character="shoji"] {
+    height: 64%;
   }
 
   .dialogue-box {
@@ -1633,6 +1669,10 @@ select:focus-visible {
 @media (max-aspect-ratio: 4 / 5) {
   body {
     display: block;
+  }
+
+  .game-screen {
+    --lower-character-boundary: 38%;
   }
 
   .game-shell {
@@ -1742,21 +1782,37 @@ select:focus-visible {
   }
 
   .character-sprite {
-    bottom: 34%;
-    height: 62%;
+    bottom: var(--lower-character-boundary);
+    height: 58%;
     max-width: 68%;
   }
 
   .character-sprite[data-character="natsumi"] {
-    height: 55%;
+    height: 51%;
+  }
+
+  .character-sprite[data-character="juri"] {
+    height: 69%;
   }
 
   .character-sprite[data-character="shokiko"] {
-    height: 49%;
+    height: 45%;
+  }
+
+  .character-sprite[data-character="miyuki"] {
+    height: 69%;
   }
 
   .character-sprite[data-character="souka"] {
-    height: 50%;
+    height: 46%;
+  }
+
+  .character-sprite[data-character="shoji"] {
+    height: 71%;
+  }
+
+  .lower-character-mask {
+    height: var(--lower-character-boundary);
   }
 
   .position-left {
